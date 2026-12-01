@@ -1,0 +1,2588 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="terracotta">
+  <title>苗栗鐵道山海旅行圖鑑｜全區車站地圖、轉乘對照與行程規劃器</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Terracotta style palette */
+      --background: #f9f3eb;
+      --surface-container-low: #f3e9dc;
+      --surface-container: #ede0d0;
+      --surface-container-high: #e4d4c0;
+      --surface-elevated: #fcf8f2;
+
+      /* Ink */
+      --on-surface: #261b15;
+      --on-surface-variant: #57483f;
+
+      /* Borders */
+      --outline: #9e8a78;
+      --outline-variant: #dfd0be;
+      --outline-featured: #c98a6b;
+      --outline-emerald: #b5d6c9;
+      --outline-secondary-btn: #c4b29e;
+
+      /* Accents */
+      --primary: #b84a24;
+      --on-primary: #ffffff;
+      --primary-container: #f7ebe0;
+      --on-primary-container: #7d2e12;
+      --secondary: #8f6524;
+      --secondary-container: #f5ebd8;
+      --tertiary: #1d6356;
+      --tertiary-container: #e1efe9;
+      --on-tertiary-container: #13473d;
+      --error: #b82929;
+      --on-error: #ffffff;
+
+      /* Semantic */
+      --positive: #1d6356;
+      --warning: #8f6524;
+      --focus: #b84a24;
+
+      /* Map & Data series */
+      --data-1: #b84a24;
+      --data-2: #1d6356;
+      --data-3: #b5893e;
+      --data-4: #8c3838;
+      --data-context: #a39384;
+      --map-sea: #e7f0ed;
+      --map-grid: rgba(143, 101, 36, 0.12);
+      --map-contour: rgba(158, 138, 120, 0.25);
+
+      /* Typography */
+      --font-headline: 'Noto Serif TC', 'Cormorant Garamond', serif;
+      --font-body: 'Noto Sans TC', 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Noto Sans TC', 'Plus Jakarta Sans', sans-serif;
+
+      /* Type Scale (Tool) */
+      --display-size: clamp(1.85rem, 1.35rem + 1.8vw, 2.75rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.2rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Radii & Shadows */
+      --rounded: 0.375rem;
+      --rounded-lg: 0.75rem;
+      --rounded-arch: 28px 28px 6px 6px;
+      --rounded-full: 9999px;
+      --soft-shadow: 0 4px 18px rgb(38 27 21 / 0.04);
+      --soft-shadow-raised: 0 8px 28px rgb(38 27 21 / 0.08);
+      --warm-hairline: 1px solid var(--outline-variant);
+      --brass-gradient: linear-gradient(90deg, var(--outline-variant), var(--data-3), var(--outline-variant));
+
+      /* Spacing Scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 140ms;
+      --dur-short: 240ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    :focus-visible {
+      outline: 2.5px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1240px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Hero Header */
+    .hero-block {
+      padding-top: var(--space-md);
+      text-align: center;
+    }
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      background-color: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+      border: 1px solid var(--outline-emerald);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      margin-bottom: var(--space-md);
+    }
+    .hero-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--display-size);
+      line-height: 1.15;
+      color: var(--on-surface);
+      margin: 0 auto var(--space-sm);
+      max-width: 24ch;
+    }
+    .hero-title em {
+      font-style: italic;
+      color: var(--primary);
+    }
+    .hero-lede {
+      color: var(--on-surface-variant);
+      max-width: 62ch;
+      margin: 0 auto var(--space-lg);
+      font-size: var(--subhead-size);
+      line-height: 1.6;
+    }
+
+    .ornament-rule {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      margin: var(--space-md) auto var(--space-lg);
+      max-width: 720px;
+      color: var(--secondary);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+    }
+    .ornament-rule::before,
+    .ornament-rule::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--brass-gradient);
+    }
+
+    /* Arch KPI Row */
+    .arch-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .arch-card {
+      background-color: var(--surface-container-low);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded-arch);
+      padding: var(--space-lg) var(--space-md) var(--space-md);
+      text-align: center;
+      box-shadow: var(--soft-shadow);
+      transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+    }
+    .arch-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--soft-shadow-raised);
+    }
+    .arch-card.is-featured {
+      background-color: var(--primary-container);
+      border-color: var(--outline-featured);
+    }
+    .arch-label {
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+    }
+    .arch-value {
+      font-family: 'Cormorant Garamond', var(--font-headline);
+      font-size: clamp(1.75rem, 1.5rem + 1vw, 2.25rem);
+      font-weight: 700;
+      line-height: 1.1;
+      color: var(--on-surface);
+      font-variant-numeric: lining-nums tabular-nums;
+      margin-bottom: var(--space-xs);
+    }
+    .arch-card.is-featured .arch-value {
+      color: var(--on-primary-container);
+    }
+    .arch-note {
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--tertiary);
+    }
+
+    /* Section Headers */
+    .section-band {
+      background-color: var(--surface-container-low);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--soft-shadow);
+    }
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+      margin-bottom: var(--space-lg);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--warm-hairline);
+    }
+    .section-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 600;
+      color: var(--on-surface);
+      margin: 0 0 var(--space-xs);
+      line-height: 1.25;
+    }
+    .section-subtitle {
+      margin: 0;
+      color: var(--on-surface-variant);
+      font-size: var(--body-size);
+      max-width: 60ch;
+    }
+
+    /* Filter Pills & Buttons */
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      border: 1px solid var(--outline-secondary-btn);
+      background-color: var(--surface-elevated);
+      color: var(--on-surface);
+      font-size: var(--label-size);
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-in-out), color var(--dur-micro) var(--ease-in-out), box-shadow var(--dur-micro) var(--ease-in-out);
+    }
+    .pill-btn:hover {
+      background-color: var(--surface-container);
+    }
+    .pill-btn.is-active {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .pill-btn.is-active-emerald {
+      background-color: var(--tertiary);
+      color: var(--on-primary);
+      border-color: var(--tertiary);
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--rounded-full);
+      border: 1px solid var(--primary);
+      background-color: var(--primary);
+      color: var(--on-primary);
+      font-size: var(--body-size);
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-in-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .btn-primary:hover {
+      background-color: var(--on-primary-container);
+    }
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded-full);
+      border: 1px solid var(--outline-secondary-btn);
+      background-color: var(--surface-elevated);
+      color: var(--on-surface);
+      font-size: var(--label-size);
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-in-out);
+    }
+    .btn-secondary:hover {
+      background-color: var(--surface-container-high);
+    }
+
+    /* Quick Station Strip */
+    .station-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      margin-bottom: var(--space-md);
+    }
+    .station-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 36px;
+      padding: 4px 10px;
+      border-radius: var(--rounded-full);
+      border: 1px solid var(--outline-variant);
+      background-color: var(--surface-elevated);
+      color: var(--on-surface);
+      font-size: var(--label-size);
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-in-out), box-shadow var(--dur-micro) var(--ease-in-out);
+    }
+    .station-chip:hover {
+      background-color: var(--surface-container);
+    }
+    .station-chip.is-selected {
+      background-color: var(--on-surface);
+      color: var(--on-primary);
+      border-color: var(--on-surface);
+    }
+    .station-chip.is-hidden {
+      display: none;
+    }
+    .dot-line {
+      width: 8px;
+      height: 8px;
+      border-radius: var(--rounded-full);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .dot-mountain { background-color: var(--primary); }
+    .dot-coast { background-color: var(--tertiary); }
+    .dot-old { background-color: var(--secondary); }
+    .dot-hub { background-color: var(--on-surface); }
+
+    /* Explorer Workspace: Map + Station Inspector */
+    .explorer-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .map-shell {
+      position: relative;
+      border: var(--warm-hairline);
+      border-radius: var(--rounded-lg);
+      background-color: var(--surface-elevated);
+      background-image:
+        linear-gradient(var(--map-grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--map-grid) 1px, transparent 1px);
+      background-size: 36px 36px;
+      overflow: hidden;
+      min-height: 540px;
+    }
+    .map-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background-color: var(--surface-container);
+      border-bottom: var(--warm-hairline);
+    }
+    .map-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface-variant);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .legend-line {
+      width: 18px;
+      height: 3px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+    .legend-line-mountain { background-color: var(--primary); }
+    .legend-line-coast { background-color: var(--tertiary); }
+    .legend-line-old {
+      background: repeating-linear-gradient(90deg, var(--secondary) 0 4px, transparent 4px 7px);
+    }
+
+    .map-svg-wrap {
+      width: 100%;
+      min-height: 490px;
+      display: block;
+    }
+    .map-svg-wrap svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      user-select: none;
+    }
+
+    .station-node {
+      cursor: pointer;
+      transition: opacity var(--dur-short) var(--ease-out);
+    }
+    .station-node:focus-visible {
+      outline: none;
+    }
+    .station-node:focus-visible .station-ring {
+      stroke: var(--focus);
+      stroke-width: 3;
+      opacity: 1;
+    }
+    .station-node.is-dimmed {
+      opacity: 0.28;
+    }
+    .station-label-bg {
+      fill: var(--surface-elevated);
+      stroke: var(--outline-variant);
+      stroke-width: 1;
+      opacity: 0.94;
+    }
+    .station-node.is-selected .station-label-bg {
+      fill: var(--on-surface);
+      stroke: var(--on-surface);
+    }
+    .station-label-text {
+      font-family: var(--font-body);
+      font-size: 12px;
+      font-weight: 700;
+      fill: var(--on-surface);
+    }
+    .station-node.is-selected .station-label-text {
+      fill: var(--on-primary);
+    }
+
+    .map-footer-note {
+      padding: var(--space-xs) var(--space-md);
+      border-top: var(--warm-hairline);
+      background-color: var(--surface-container-low);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    /* Station Inspector Panel */
+    .inspector-panel {
+      background-color: var(--surface-elevated);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--soft-shadow);
+    }
+    .inspector-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--warm-hairline);
+      margin-bottom: var(--space-md);
+    }
+    .inspector-station-name {
+      font-family: var(--font-headline);
+      font-size: clamp(1.5rem, 1.3rem + 0.6vw, 1.85rem);
+      font-weight: 700;
+      margin: 0;
+      color: var(--on-surface);
+      line-height: 1.2;
+    }
+    .inspector-en {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1rem;
+      color: var(--secondary);
+      margin-left: var(--space-xs);
+    }
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      margin-top: var(--space-xs);
+    }
+    .badge-emerald {
+      background-color: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+      border: 1px solid var(--outline-emerald);
+      padding: 2px 10px;
+      border-radius: var(--rounded-full);
+      font-size: var(--label-size);
+      font-weight: 700;
+    }
+    .badge-terracotta {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      border: 1px solid var(--outline-featured);
+      padding: 2px 10px;
+      border-radius: var(--rounded-full);
+      font-size: var(--label-size);
+      font-weight: 700;
+    }
+    .badge-brass {
+      background-color: var(--secondary-container);
+      color: var(--secondary);
+      border: 1px solid var(--outline-variant);
+      padding: 2px 10px;
+      border-radius: var(--rounded-full);
+      font-size: var(--label-size);
+      font-weight: 700;
+    }
+
+    .inspector-highlight {
+      background-color: var(--surface-container-low);
+      border-left: 3px solid var(--primary);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: 0 var(--rounded) var(--rounded) 0;
+      margin-bottom: var(--space-md);
+      font-size: var(--body-size);
+      color: var(--on-surface);
+    }
+
+    .subpanel-title {
+      font-family: var(--font-body);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--secondary);
+      margin: var(--space-md) 0 var(--space-sm);
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .transit-list {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .transit-card {
+      background-color: var(--surface-container-low);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .transit-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      font-weight: 700;
+      font-size: var(--body-size);
+      color: var(--on-surface);
+      margin-bottom: 2px;
+    }
+    .transit-tag {
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--tertiary);
+      background-color: var(--tertiary-container);
+      padding: 1px 8px;
+      border-radius: var(--rounded-full);
+      white-space: nowrap;
+    }
+    .transit-desc {
+      margin: 0;
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      line-height: 1.5;
+    }
+
+    .spot-list {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .spot-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-sm);
+      align-items: center;
+      background-color: var(--background);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .spot-name {
+      font-weight: 700;
+      color: var(--on-surface);
+      margin: 0 0 2px;
+    }
+    .spot-meta {
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      font-weight: 600;
+      margin: 0 0 4px;
+    }
+    .spot-exp {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin: 0;
+      line-height: 1.45;
+    }
+    .spot-add-btn {
+      min-height: 40px;
+      padding: 6px 12px;
+      border-radius: var(--rounded-full);
+      border: 1px solid var(--primary);
+      background-color: transparent;
+      color: var(--primary);
+      font-size: var(--label-size);
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color var(--dur-micro) var(--ease-in-out), color var(--dur-micro) var(--ease-in-out);
+    }
+    .spot-add-btn:hover {
+      background-color: var(--primary-container);
+    }
+    .spot-add-btn.is-added {
+      background-color: var(--tertiary);
+      border-color: var(--tertiary);
+      color: var(--on-primary);
+    }
+
+    /* Planner Section */
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(310px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-bottom: var(--space-xl);
+    }
+    .preset-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background-color: var(--surface-elevated);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded-arch);
+      padding: var(--space-lg) var(--space-md) var(--space-md);
+      box-shadow: var(--soft-shadow);
+      transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+    }
+    .preset-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--soft-shadow-raised);
+    }
+    .preset-card.is-active-preset {
+      background-color: var(--primary-container);
+      border-color: var(--outline-featured);
+    }
+    .preset-card.is-hidden {
+      display: none;
+    }
+    .preset-title {
+      font-family: var(--font-headline);
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin: var(--space-sm) 0 var(--space-xs);
+      color: var(--on-surface);
+    }
+    .preset-desc {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin: 0 0 var(--space-md);
+      line-height: 1.55;
+    }
+    .preset-route-preview {
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-primary-container);
+      background-color: var(--surface-container-low);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      margin-bottom: var(--space-md);
+    }
+
+    /* Custom Builder Grid */
+    .builder-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .picker-panel {
+      background-color: var(--surface-elevated);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+    .picker-controls {
+      display: grid;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .input-group label {
+      display: block;
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--on-surface-variant);
+      margin-bottom: 4px;
+    }
+    .text-input, .select-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline-variant);
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      font-size: var(--body-size);
+    }
+    .select-input {
+      padding-right: 32px;
+    }
+    .picker-scroll {
+      max-height: 540px;
+      overflow-y: auto;
+      display: grid;
+      gap: var(--space-sm);
+      padding-right: 4px;
+    }
+    .picker-group-head {
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--secondary);
+      padding: var(--space-xs) 0;
+      border-bottom: var(--warm-hairline);
+      margin-top: var(--space-xs);
+    }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      padding: var(--space-sm);
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline-variant);
+      background-color: var(--background);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-in-out);
+    }
+    .check-item:hover {
+      background-color: var(--surface-container-low);
+    }
+    .check-item.is-checked {
+      background-color: var(--tertiary-container);
+      border-color: var(--outline-emerald);
+    }
+    .check-item input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--tertiary);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .check-title {
+      font-weight: 700;
+      font-size: var(--body-size);
+      color: var(--on-surface);
+      display: block;
+    }
+    .check-sub {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      display: block;
+    }
+
+    /* Generated Itinerary Timeline */
+    .itinerary-panel {
+      background-color: var(--surface-elevated);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--soft-shadow);
+    }
+    .itinerary-summary {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+      padding: var(--space-md);
+      background-color: var(--surface-container-low);
+      border-radius: var(--rounded);
+      border: var(--warm-hairline);
+      margin-bottom: var(--space-md);
+    }
+    .summary-stat-label {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-weight: 600;
+    }
+    .summary-stat-val {
+      font-family: var(--font-headline);
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .itinerary-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-lg);
+    }
+    .day-block {
+      margin-bottom: var(--space-lg);
+    }
+    .day-heading {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background-color: var(--on-surface);
+      color: var(--on-primary);
+      padding: 4px 14px;
+      border-radius: var(--rounded-full);
+      font-size: var(--label-size);
+      font-weight: 700;
+      margin-bottom: var(--space-md);
+    }
+    .timeline-step {
+      position: relative;
+      padding-left: 28px;
+      padding-bottom: var(--space-md);
+      border-left: 2px solid var(--outline-variant);
+      margin-left: 10px;
+    }
+    .timeline-step:last-child {
+      border-left-color: transparent;
+      padding-bottom: 0;
+    }
+    .timeline-dot {
+      position: absolute;
+      left: -11px;
+      top: 2px;
+      width: 20px;
+      height: 20px;
+      border-radius: var(--rounded-full);
+      background-color: var(--primary);
+      color: var(--on-primary);
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .timeline-card {
+      background-color: var(--background);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .timeline-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      margin-bottom: 4px;
+    }
+    .timeline-spot-title {
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+    .timeline-transfer {
+      margin-top: var(--space-sm);
+      padding: 6px 10px;
+      background-color: var(--secondary-container);
+      border-radius: var(--rounded);
+      font-size: var(--label-size);
+      color: var(--on-surface);
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+    }
+    .empty-state {
+      text-align: center;
+      padding: var(--space-xl) var(--space-md);
+      background-color: var(--surface-container-low);
+      border: 1px dashed var(--outline);
+      border-radius: var(--rounded-lg);
+    }
+    .empty-state h3 {
+      font-family: var(--font-headline);
+      margin: 0 0 var(--space-xs);
+      color: var(--on-surface);
+    }
+    .empty-state p {
+      color: var(--on-surface-variant);
+      margin: 0 auto var(--space-md);
+      max-width: 44ch;
+    }
+
+    /* Reference Table */
+    .table-wrap {
+      overflow-x: auto;
+      border: var(--warm-hairline);
+      border-radius: var(--rounded-lg);
+      background-color: var(--surface-elevated);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: var(--body-size);
+    }
+    thead {
+      background-color: var(--surface-container);
+    }
+    th {
+      padding: var(--space-sm) var(--space-md);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--on-surface-variant);
+      border-bottom: var(--warm-hairline);
+    }
+    td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--warm-hairline);
+      vertical-align: top;
+    }
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .inline-toast {
+      margin-bottom: var(--space-sm);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      background-color: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+      font-size: var(--label-size);
+      font-weight: 600;
+      display: none;
+    }
+    .inline-toast.is-visible {
+      display: block;
+    }
+
+    .source-footer {
+      border-top: var(--warm-hairline);
+      padding: var(--space-lg) 0 var(--space-xl);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      line-height: 1.7;
+    }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .explorer-grid,
+      .builder-grid {
+        grid-template-columns: 1fr;
+      }
+      .arch-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-sm);
+        gap: var(--space-lg);
+      }
+      .section-band {
+        padding: var(--space-md);
+      }
+      .arch-grid {
+        grid-template-columns: 1fr;
+      }
+      .itinerary-summary {
+        grid-template-columns: 1fr;
+      }
+      .spot-card {
+        grid-template-columns: 1fr;
+      }
+      .map-shell {
+        min-height: 400px;
+      }
+      .map-svg-wrap {
+        min-height: 360px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <!-- Hero Header -->
+    <header class="hero-block">
+      <div class="hero-kicker">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <rect x="4" y="3" width="16" height="16" rx="2"/>
+          <path d="M4 11h16M12 3v8m-4 8-2 3m10-3 2 3M8 15h.01M16 15h.01"/>
+        </svg>
+        <span>苗栗縣全區鐵道旅遊指南</span>
+      </div>
+      <h1 class="hero-title">苗栗鐵道<em>山海</em>旅行圖鑑</h1>
+      <p class="hero-lede">從北端崎頂子母隧道、竹南山海分歧點出發，沿著臺中線走進三義木雕與舊山線紅磚斷橋，或轉進海岸線造訪海線五寶日式木造車站與白沙屯海堤。點選車站即刻查詢出站接駁與景點車程，自由勾選景點串聯專屬鐵道行程。</p>
+      <div class="ornament-rule">◆ 臺中線（山線）× 海岸線（海線）× 舊山線 × 高鐵苗栗共站 ◆</div>
+
+      <div class="arch-grid">
+        <div class="arch-card">
+          <div class="arch-label">全區收錄鐵道站點</div>
+          <div class="arch-value">17 站</div>
+          <div class="arch-note">山線 7 站・海線 8 站・舊山線 2 站</div>
+        </div>
+        <div class="arch-card">
+          <div class="arch-label">海線五寶木造老站</div>
+          <div class="arch-value">3 座</div>
+          <div class="arch-note">談文・大山・新埔（1922 年建）</div>
+        </div>
+        <div class="arch-card">
+          <div class="arch-label">山海線與高鐵轉乘</div>
+          <div class="arch-value">2 樞紐</div>
+          <div class="arch-note">竹南山海分歧・豐富高鐵共站</div>
+        </div>
+        <div class="arch-card is-featured" id="kpi-my-trip">
+          <div class="arch-label">我的規劃行程</div>
+          <div class="arch-value" id="kpi-trip-count">0 景點</div>
+          <div class="arch-note" id="kpi-trip-note">尚未勾選・點擊下方開始規劃</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Section 1: Interactive Map & Station Inspector -->
+    <section class="section-band" aria-labelledby="sec-map-title">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title" id="sec-map-title">苗栗全區鐵路車站觀光地圖與出站接駁對照</h2>
+          <p class="section-subtitle">依路線篩選或點擊任一車站圓點，右側即顯示出站轉乘工具（台灣好行、苗栗客運、幸福巴士、LINE GO、YouBike）與可達景點預估車程。</p>
+        </div>
+        <div class="pill-row" role="group" aria-label="鐵道路線篩選">
+          <button type="button" class="pill-btn is-active" data-line-filter="all" onclick="setLineFilter('all')">全部路線</button>
+          <button type="button" class="pill-btn" data-line-filter="mountain" onclick="setLineFilter('mountain')">臺中線（山線）</button>
+          <button type="button" class="pill-btn" data-line-filter="coast" onclick="setLineFilter('coast')">海岸線（海線）</button>
+          <button type="button" class="pill-btn" data-line-filter="old" onclick="setLineFilter('old')">舊山線文化</button>
+          <button type="button" class="pill-btn" data-line-filter="wood" onclick="setLineFilter('wood')">日式木造站</button>
+        </div>
+      </div>
+
+      <!-- Quick Station Selector Strip -->
+      <div class="station-strip" id="station-strip" aria-label="快速選擇車站"></div>
+
+      <div class="explorer-grid">
+        <!-- Interactive Vector Schematic Map -->
+        <div class="map-shell">
+          <div class="map-topbar">
+            <div class="map-legend">
+              <span class="legend-item"><span class="legend-line legend-line-mountain"></span>山線（臺中線）</span>
+              <span class="legend-item"><span class="legend-line legend-line-coast"></span>海線（海岸線）</span>
+              <span class="legend-item"><span class="legend-line legend-line-old"></span>舊山線鐵道自行車</span>
+              <span class="legend-item">
+                <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
+                  <rect x="2" y="2" width="12" height="12" rx="2" fill="var(--secondary-container)" stroke="var(--secondary)" stroke-width="1.5"/>
+                </svg>
+                木造車站 / 轉乘節點
+              </span>
+            </div>
+            <button type="button" class="btn-secondary" style="min-height:36px;padding:4px 12px;" onclick="clearMapRoutePreview()">重設路線預覽</button>
+          </div>
+
+          <div class="map-svg-wrap" id="map-svg-wrap">
+            <svg id="miaoli-rail-map" viewBox="0 0 740 650" role="img" aria-label="苗栗縣全區鐵路車站觀光示意地圖，包含山線、海線、舊山線與高鐵轉乘">
+              <defs>
+                <marker id="arrow-bus" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--secondary)"/>
+                </marker>
+              </defs>
+
+              <!-- West Coast / Taiwan Strait Schematic Water -->
+              <path d="M 0,0 L 395,0 Q 385,70 350,125 Q 305,175 235,235 Q 175,290 148,360 Q 120,445 92,540 L 65,650 L 0,650 Z" fill="var(--map-sea)"/>
+              <text x="58" y="210" fill="var(--tertiary)" font-size="15" font-weight="700" opacity="0.65">台灣海峽</text>
+              <text x="48" y="232" fill="var(--tertiary)" font-size="11" font-weight="500" opacity="0.55">綠光海風自行車道沿線</text>
+
+              <!-- Eastern Mountain Contours (Schematic) -->
+              <path d="M 520,65 Q 585,150 615,270 Q 645,390 595,550" fill="none" stroke="var(--map-contour)" stroke-width="1.5" stroke-dasharray="4 4"/>
+              <path d="M 580,95 Q 645,190 675,320 Q 690,440 645,585" fill="none" stroke="var(--map-contour)" stroke-width="1.5" stroke-dasharray="4 4"/>
+              <text x="612" y="132" fill="var(--on-surface-variant)" font-size="12" opacity="0.65">加里山・雪霸山脈</text>
+
+              <!-- Coast Wind Turbine Decorative Icons (Houlong & Tongxiao) -->
+              <g opacity="0.5" stroke="var(--tertiary)" stroke-width="1.4" fill="none" aria-hidden="true">
+                <path d="M 185,235 L 185,260 M 185,235 L 175,227 M 185,235 L 196,229 M 185,235 L 185,247"/>
+                <path d="M 155,395 L 155,420 M 155,395 L 145,387 M 155,395 L 166,389 M 155,395 L 155,407"/>
+              </g>
+
+              <!-- Transit & Bus Connector Arrows (Non-Rail Connections) -->
+              <g stroke="var(--secondary)" stroke-width="1.5" stroke-dasharray="4 4" fill="none" opacity="0.85">
+                <!-- 竹南 -> 獅頭山 / 南庄 (好行5805A) -->
+                <path d="M 432,140 Q 510,142 575,162" marker-end="url(#arrow-bus)"/>
+                <!-- 豐富高鐵 <-> 後龍 / 通霄 (客運5808) -->
+                <path d="M 402,256 Q 355,252 316,242" marker-end="url(#arrow-bus)"/>
+                <!-- 苗栗 / 豐富 -> 大湖 / 雪霸 (5656 / 101) -->
+                <path d="M 424,306 Q 515,325 572,360" marker-end="url(#arrow-bus)"/>
+                <!-- 銅鑼 -> 客家文化館 / 銅鑼茶廠 -->
+                <path d="M 386,422 L 488,426" marker-end="url(#arrow-bus)"/>
+                <!-- 三義 -> 木雕博物館 -->
+                <path d="M 372,512 L 474,504" marker-end="url(#arrow-bus)"/>
+                <!-- 龍港 -> 好望角 -->
+                <path d="M 248,258 L 196,258" marker-end="url(#arrow-bus)"/>
+              </g>
+
+              <!-- Satellite Scenic Badges -->
+              <g font-size="11" fill="var(--secondary)" font-weight="600">
+                <g class="station-node" onclick="selectStationById('zhunan')" tabindex="0" role="button" aria-label="獅頭山與南庄老街，由竹南站轉乘台灣好行5805A">
+                  <rect x="578" y="148" width="122" height="34" rx="6" fill="var(--secondary-container)" stroke="var(--outline-variant)"/>
+                  <text x="588" y="164" fill="var(--on-surface)" font-size="11" font-weight="700">獅頭山・南庄老街</text>
+                  <text x="588" y="177" fill="var(--secondary)" font-size="10">好行5805A（約45分）</text>
+                </g>
+
+                <g class="station-node" onclick="selectStationById('longgang')" tabindex="0" role="button" aria-label="後龍好望角風車，由龍港或後龍站前往">
+                  <rect x="78" y="242" width="114" height="32" rx="6" fill="var(--secondary-container)" stroke="var(--outline-variant)"/>
+                  <text x="88" y="257" fill="var(--on-surface)" font-size="11" font-weight="700">後龍好望角風車</text>
+                  <text x="88" y="269" fill="var(--secondary)" font-size="10">過港隧道・車程8分</text>
+                </g>
+
+                <g class="station-node" onclick="selectStationById('miaoli')" tabindex="0" role="button" aria-label="大湖草莓與雪霸管理處，由苗栗或高鐵站轉乘">
+                  <rect x="574" y="346" width="132" height="34" rx="6" fill="var(--secondary-container)" stroke="var(--outline-variant)"/>
+                  <text x="584" y="362" fill="var(--on-surface)" font-size="11" font-weight="700">大湖酒莊・雪霸管理處</text>
+                  <text x="584" y="375" fill="var(--secondary)" font-size="10">客運5656 / 101快捷</text>
+                </g>
+
+                <g class="station-node" onclick="selectStationById('tongluo')" tabindex="0" role="button" aria-label="臺灣客家文化館與銅鑼茶廠，由銅鑼站前往">
+                  <rect x="492" y="410" width="132" height="34" rx="6" fill="var(--secondary-container)" stroke="var(--outline-variant)"/>
+                  <text x="502" y="426" fill="var(--on-surface)" font-size="11" font-weight="700">客家文化館・銅鑼茶廠</text>
+                  <text x="502" y="439" fill="var(--secondary)" font-size="10">九湖杭菊・車程10分</text>
+                </g>
+
+                <g class="station-node" onclick="selectStationById('sanyi')" tabindex="0" role="button" aria-label="三義木雕博物館與水美街，由三義站搭幸福巴士丁線">
+                  <rect x="478" y="488" width="126" height="34" rx="6" fill="var(--secondary-container)" stroke="var(--outline-variant)"/>
+                  <text x="488" y="504" fill="var(--on-surface)" font-size="11" font-weight="700">三義木雕博物館</text>
+                  <text x="488" y="517" fill="var(--secondary)" font-size="10">水美街・幸福巴士丁線</text>
+                </g>
+              </g>
+
+              <!-- Railway Tracks -->
+              <!-- North trunk: 崎頂 -> 竹南 -->
+              <path id="track-trunk" d="M 418,74 L 424,140" fill="none" stroke="var(--on-surface)" stroke-width="4" stroke-linecap="round"/>
+
+              <!-- Coast Line (海線): 竹南 -> 談文 -> 大山 -> 後龍 -> 龍港 -> 白沙屯 -> 新埔 -> 通霄 -> 苑裡 -->
+              <path id="track-coast" d="M 424,140 L 368,180 L 326,204 L 304,240 L 258,258 L 204,312 L 184,352 L 160,420 L 128,488 L 112,535" fill="none" stroke="var(--tertiary)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+
+              <!-- Mountain Line (山線): 竹南 -> 造橋 -> 豐富 -> 苗栗 -> 南勢 -> 銅鑼 -> 三義 -->
+              <path id="track-mountain" d="M 424,140 L 432,204 L 414,256 L 408,308 L 384,372 L 376,422 L 362,512 L 355,555" fill="none" stroke="var(--primary)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+
+              <!-- Old Mountain Line (舊山線): 三義 -> 勝興 -> 魚藤坪 -->
+              <path id="track-old" d="M 362,512 L 398,562 L 376,608" fill="none" stroke="var(--secondary)" stroke-width="3.5" stroke-dasharray="6 5" stroke-linecap="round" stroke-linejoin="round"/>
+
+              <!-- Active Planned Route Overlay Layer (Populated by JS) -->
+              <g id="map-route-overlay"></g>
+
+              <!-- Station Nodes Layer (Populated by JS) -->
+              <g id="map-stations-layer"></g>
+
+              <!-- Direction Labels -->
+              <text x="434" y="64" fill="var(--on-surface-variant)" font-size="11" font-weight="600">↑ 往新竹・臺北</text>
+              <text x="92" y="556" fill="var(--tertiary)" font-size="11" font-weight="600">↓ 往大甲・彰化</text>
+              <text x="308" y="576" fill="var(--primary)" font-size="11" font-weight="600">↓ 往泰安・臺中</text>
+            </svg>
+          </div>
+
+          <div class="map-footer-note">
+            <span>※ 地圖採地理相對方位示意繪製（非依比例尺），標示苗栗山海兩線及高鐵共站關係。</span>
+            <span id="map-active-route-badge" style="font-weight:700;color:var(--primary);"></span>
+          </div>
+        </div>
+
+        <!-- Station Transit & Attraction Inspector -->
+        <aside class="inspector-panel" id="station-inspector" aria-live="polite">
+          <!-- Populated dynamically by JS -->
+        </aside>
+      </div>
+    </section>
+
+    <!-- Section 2: Itinerary Planner -->
+    <section class="section-band" id="planner-section" aria-labelledby="sec-planner-title">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title" id="sec-planner-title">停留時間與自訂／經典行程規劃器</h2>
+          <p class="section-subtitle">先篩選停留天數（半日、一日、二日、三日遊）套用經典路線，或直接勾選各地想去景點，系統將依鐵道軸線自動連貫車站與站後接駁建議。</p>
+        </div>
+        <div class="pill-row" role="group" aria-label="停留時間篩選">
+          <button type="button" class="pill-btn is-active-emerald" data-dur-filter="all" onclick="setDurationFilter('all')">全部天數</button>
+          <button type="button" class="pill-btn" data-dur-filter="half" onclick="setDurationFilter('half')">半日遊</button>
+          <button type="button" class="pill-btn" data-dur-filter="1day" onclick="setDurationFilter('1day')">一日遊</button>
+          <button type="button" class="pill-btn" data-dur-filter="2day" onclick="setDurationFilter('2day')">二日遊</button>
+          <button type="button" class="pill-btn" data-dur-filter="3day" onclick="setDurationFilter('3day')">三日遊</button>
+        </div>
+      </div>
+
+      <!-- Built-in Classic Presets -->
+      <div class="subpanel-title" style="margin-top:0;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+        </svg>
+        <span>經典預設旅遊方案（點擊載入並自動於地圖標示路線）</span>
+      </div>
+      <div class="preset-grid" id="preset-grid"></div>
+
+      <!-- Custom Attraction Picker + Connected Route Output -->
+      <div class="builder-grid">
+        <!-- Left: Attraction Checkboxes -->
+        <div class="picker-panel">
+          <div class="subpanel-title" style="margin-top:0;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+            </svg>
+            <span>自主勾選想去的地方</span>
+          </div>
+
+          <div class="picker-controls">
+            <div class="input-group">
+              <label for="picker-search">搜尋景點或車站關鍵字</label>
+              <input type="text" id="picker-search" class="text-input" placeholder="例如：木造、斷橋、媽祖、隧道、草莓…" oninput="renderAttractionPicker()">
+            </div>
+            <div class="input-group">
+              <label for="picker-axis">依鐵道軸線篩選</label>
+              <select id="picker-axis" class="select-input" onchange="renderAttractionPicker()">
+                <option value="all">全部路線（山線＋海線＋舊山線）</option>
+                <option value="mountain">臺中線（山線）沿線景點</option>
+                <option value="coast">海岸線（海線）沿線景點</option>
+                <option value="old">舊山線鐵道自行車＆勝興龍騰</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="picker-scroll" id="attraction-picker-list"></div>
+        </div>
+
+        <!-- Right: Generated Connected Route -->
+        <div class="itinerary-panel">
+          <div class="inline-toast" id="itinerary-toast" role="status"></div>
+          <div id="itinerary-output" aria-live="polite">
+            <!-- Populated dynamically by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Quick Reference Hub Comparison -->
+    <section class="section-band" aria-labelledby="sec-hub-title">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title" id="sec-hub-title">苗栗重要鐵道轉乘樞紐與旅遊提醒</h2>
+          <p class="section-subtitle">出站轉乘前先掌握各站停靠車種、公車末班車與跨線轉乘關鍵細節。</p>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>核心車站</th>
+              <th>停靠車種與班次特性</th>
+              <th>主要轉乘接駁工具</th>
+              <th>旅客實用提醒</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>竹南車站</strong><br><span style="font-size:0.75rem;color:var(--on-surface-variant);">一等站・山海分歧點</span></td>
+              <td>對號列車（自強/普悠瑪/莒光）及區間車均停靠，縣內最繁忙轉運樞紐。</td>
+              <td>台灣好行 5805A 南庄線、苗栗客運 5803/5804/5805/5806、高鐵快捷 101、站外租車。</td>
+              <td>往獅頭山、南庄於東出口 7-11 斜對面候車；南庄線末班車自南庄 18:20 發車。</td>
+            </tr>
+            <tr>
+              <td><strong>豐富 / 高鐵苗栗站</strong><br><span style="font-size:0.75rem;color:var(--on-surface-variant);">簡易站・高鐵 5 號出口共站</span></td>
+              <td>臺鐵停靠區間車（往苗栗站僅 4–5 分鐘），無縫步行連通高鐵苗栗站。</td>
+              <td>高鐵快捷 101（高鐵旅客免費）、苗栗客運 5808 直達後龍/通霄/苑裡、LINE GO 門市日租。</td>
+              <td>欲由高鐵前往海線各站，除搭區間車至竹南轉海線外，搭 5808 客運可免轉車直達。</td>
+            </tr>
+            <tr>
+              <td><strong>苗栗車站</strong><br><span style="font-size:0.75rem;color:var(--on-surface-variant);">一等站・跨站式站房</span></td>
+              <td>每日約 126 班，停靠自強（含 EMU3000）、普悠瑪、區間快及區間車。</td>
+              <td>後站步行即達火車頭園區與英才夜市；苗栗客運 5656 往大湖；前後站均設自助共享汽車站點。</td>
+              <td>跨縣市深度自駕遊最推薦於苗栗前後站取還車，往貓貍山與功維敘隧道直線約 2 公里建議叫車。</td>
+            </tr>
+            <tr>
+              <td><strong>三義車站</strong><br><span style="font-size:0.75rem;color:var(--on-surface-variant);">三等站・舊山線分歧端</span></td>
+              <td>僅停靠區間車與區間快車（每日約 53 班），自強號與莒光號均不停靠。</td>
+              <td>假日行駛三義幸福巴士「丁線」；平日或多人建議叫 LINE GO TAXI 串聯勝興與龍騰。</td>
+              <td>舊山線鐵道自行車 A 線於勝興站、B/C 線於龍騰站報到，需於發車前 30 分鐘取票。</td>
+            </tr>
+            <tr>
+              <td><strong>通霄 / 白沙屯 / 新埔</strong><br><span style="font-size:0.75rem;color:var(--on-surface-variant);">海線中段三站</span></td>
+              <td>通霄停靠部分自強與莒光號；白沙屯、新埔以區間車為主，約每小時一班。</td>
+              <td>苗栗客運 5808、綠光海風自行車道（白沙屯至新埔步行不到 1 小時）、LINE GO TAXI。</td>
+              <td>海線小站夜間班次稀疏，出發前建議先查詢臺鐵電子時刻表並預留轉乘叫車彈性。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="source-footer">
+      <strong>資料彙整與參考出處（純文字引註）：</strong>
+      車站等級、路線里程與木造站群資訊彙整自《維基百科：苗栗縣鐵路車站／臺灣鐵路車站列表／豐富車站／苗栗車站》、國營臺灣鐵路股份有限公司時刻查詢說明與國家文化記憶庫《苗栗海線》；轉乘公車與高鐵連通資訊參考台灣高鐵《苗栗站轉乘及客運 101／5808 路線圖》；獅頭山古道與海線慢旅體驗參考《健行筆記：小百岳 No.029 獅頭山》與《綠建築雜誌：西部之西──苗栗海線小站小鎮小旅行》；三義、苗栗、銅鑼、竹南與通霄站點接駁方式彙整自 LINE GO 2026 車站旅遊攻略。旅遊出發前，實際列車時刻與客運班次請以臺鐵及各客運業者當日公告為準。
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // 1. MASTER DATASET (Grounded in provided sources)
+    // =========================================================================
+    const STATIONS = [
+      {
+        id: 'qiding',
+        name: '崎頂',
+        en: 'Qiding',
+        line: 'mountain',
+        lineLabel: '縱貫線北段（山海共線）',
+        grade: '招呼站',
+        km: '北端入口・鄰新竹',
+        x: 418, y: 74,
+        labelPos: 'left',
+        isWood: false,
+        isHub: false,
+        highlight: `苗栗最北端的濱海無人小站，沒有華麗站房卻坐擁無敵海景與鐵道彎道，「崎頂子母隧道」與觀景台就在車站步行範圍內。`,
+        transits: [
+          { mode: '步行漫遊', tag: '出站即達', desc: `出站沿鐵道旁步道北行約 8–10 分鐘即可抵達崎頂觀景台與子母隧道。` },
+          { mode: '臺鐵區間車', tag: '南下竹南 6 分', desc: `僅停靠區間車，往南一站即達竹南車站轉乘山線、海線或台灣好行。` },
+          { mode: '計程車 / LINE GO', tag: '隨叫接駁', desc: `前往香格里拉樂園或竹南市區建議以 App 預約叫車，約 8–12 分鐘。` }
+        ],
+        spots: [
+          { id: 'sp-qiding-tunnel', name: '崎頂子母隧道與老衢觀海平台', durationHours: 1.5, transit: '步行約 8 分鐘', exp: `兩座相連的紅磚拱門舊鐵路隧道（1928 年建），綠意盎然且可近距離欣賞列車呼嘯而過與台灣海峽風車。`, axis: 'coast' }
+        ]
+      },
+      {
+        id: 'zhunan',
+        name: '竹南',
+        en: 'Zhunan',
+        line: 'hub',
+        lineLabel: '山海線分歧樞紐',
+        grade: '一等站',
+        km: '基隆起 125.4 km',
+        x: 424, y: 140,
+        labelPos: 'right',
+        isWood: false,
+        isHub: true,
+        highlight: `臺鐵山線（臺中線）與海線（海岸線）在此分歧！2014 年啟用的跨站式新站房寬敞明亮，更是搭「台灣好行南庄線」前往獅頭山與南庄老街的起點。`,
+        transits: [
+          { mode: '台灣好行 5805A 南庄線', tag: '觀光首選', desc: `於東出口對面 7-11 斜對面 30m 處搭車（約 1～1.5 小時一班），往獅頭山約 45 分鐘；可刷悠遊卡或車上購 150 元一日券。` },
+          { mode: '苗栗客運 5803 / 5804 / 5805 / 5806', tag: '山城與高鐵', desc: `東站轉乘 5804/5806 至龍門口往獅頭山輔天宮；5803 經頭份、造橋往高鐵苗栗站與新竹。` },
+          { mode: '高鐵快捷公車 101 / 101C', tag: '竹南東站停靠', desc: `串聯竹南科學園區、育達科大、高鐵苗栗站與雪霸國家公園管理處（高鐵旅客免費）。` },
+          { mode: 'LINE GO 租車 / TAXI / YouBike', tag: '多站跨鎮', desc: `若規劃崎頂＋後龍＋三義跨鄉鎮旅行，從竹南站租車或叫車銜接最省時。` }
+        ],
+        spots: [
+          { id: 'sp-shitoushan', name: '獅頭山古道（小百岳 No.029）與勸化堂', durationHours: 3.0, transit: '台灣好行 5805A 約 45 分鐘', exp: `走訪 1940 年鋪設的石板古道與石燈籠山門，經大石壁至苗栗新竹縣界「望月亭」，登頂 492m 二等三角點並順遊依山洞而建的勸化堂、輔天宮。`, axis: 'mountain' },
+          { id: 'sp-nanzhuang', name: '南庄老街（桂花巷）', durationHours: 2.5, transit: '台灣好行 5805A 約 65 分鐘', exp: `沿南庄線續行終點站，漫步桂花巷品嚐客家美食、桂花冰鎮湯圓與洗衫坑水圳風情（最晚 18:20 自南庄發車回竹南）。`, axis: 'mountain' },
+          { id: 'sp-zhunan-park', name: '苗北藝文中心與竹南頭份雙城商圈', durationHours: 1.5, transit: 'YouBike 或車程 6 分鐘', exp: `現代化展演藝文空間與頭份運動公園綠帶，適合安排於山海線轉車空檔輕鬆漫步。`, axis: 'mountain' }
+        ]
+      },
+      {
+        id: 'tanwen',
+        name: '談文',
+        en: 'Tanwen',
+        line: 'coast',
+        lineLabel: '海岸線（海線）',
+        grade: '招呼站',
+        km: '海線首站・木造五寶',
+        x: 368, y: 180,
+        labelPos: 'left',
+        isWood: true,
+        isHub: false,
+        highlight: `海線「海線五寶」日式木造車站最北端代表！1922 年興建的斜頂木造老站房靜立於造橋鄉村落旁，跨站天橋更是鐵道迷拍攝夕陽與海線彎道的私房視角。`,
+        transits: [
+          { mode: '臺鐵海線區間車', tag: '約每小時一班', desc: `無人招呼站，僅停靠區間車，可使用多卡通電子票證感應進出。` },
+          { mode: '高鐵快捷 101 / 客運 5803', tag: '省道台1線轉乘', desc: `站外台 1 線設有「談文」公車站牌，可銜接高鐵苗栗站、育達科大與竹南頭份。` },
+          { mode: '步行 / LINE GO TAXI', tag: '秘境散步', desc: `往鄭漢步道可步行前往；若需接駁前往造橋其他景點建議提前預約叫車。` }
+        ],
+        spots: [
+          { id: 'sp-tanwen-wood', name: '談文日式木造車站與鄭漢步道', durationHours: 1.5, transit: '出站即達／步道步行 12 分鐘', exp: `品味百年木構售票口與心形天橋景致，登鄭漢步道可將海線「C 型彎道」與中港溪出海口盡收眼底。`, axis: 'coast' }
+        ]
+      },
+      {
+        id: 'dashan',
+        name: '大山',
+        en: 'Dashan',
+        line: 'coast',
+        lineLabel: '海岸線（海線）',
+        grade: '甲種簡易站',
+        km: '海線五寶木造站',
+        x: 326, y: 204,
+        labelPos: 'left',
+        isWood: true,
+        isHub: false,
+        highlight: `同列「海線五寶」的百年日式木造車站，獨特的 Y 字形木柱廊簷與牛眼窗保留完整，四周被後龍稻田包圍，散發濃厚鄉間靜謐氛圍。`,
+        transits: [
+          { mode: '臺鐵海線區間車', tag: '簡易站', desc: `僅停靠區間車，站房前廣場寬敞好拍。` },
+          { mode: 'LINE GO TAXI / 自行車', tag: '前往外埔漁港', desc: `距離外埔漁港僅約 8 分鐘車程，適合單車慢騎或叫車接駁海邊賞夕陽。` }
+        ],
+        spots: [
+          { id: 'sp-dashan-wood', name: '大山木造車站與外埔漁港夕照', durationHours: 1.5, transit: '車站即景／外埔漁港車程 8 分鐘', exp: `捕捉日式木構窗櫺光影與稻浪火車，再前往外埔漁港吹海風吃海鮮，感受苗栗海線慢節奏。`, axis: 'coast' }
+        ]
+      },
+      {
+        id: 'houlong',
+        name: '後龍',
+        en: 'Houlong',
+        line: 'coast',
+        lineLabel: '海岸線（海線）',
+        grade: '三等站',
+        km: '海線生活核心',
+        x: 304, y: 240,
+        labelPos: 'left',
+        isWood: false,
+        isHub: false,
+        highlight: `苗栗海線中北段最熱鬧的鄉鎮樞紐，高架現代站房周邊廟口小吃林立，且能無縫接軌客運前往高鐵苗栗站與後龍好望角。`,
+        transits: [
+          { mode: '苗栗客運 5808 / 5816', tag: '直達高鐵苗栗站', desc: `5808 經後龍往高鐵苗栗站、通霄與苑裡；5816 串聯外埔、高鐵站與苗栗市。` },
+          { mode: '苗栗客運 5815', tag: '往灣瓦（好望角）', desc: `經由高鐵苗栗站與後龍往灣瓦方向，可就近前往半天寮好望角風景區。` },
+          { mode: 'LINE GO TAXI / 步行', tag: '慈雲宮小吃', desc: `站前步行 5 分鐘即達慈雲宮商圈；叫車往好望角約 12–15 分鐘。` }
+        ],
+        spots: [
+          { id: 'sp-houlong-food', name: '後龍慈雲宮老街與在地小吃巡禮', durationHours: 1.5, transit: '出站步行 5 分鐘', exp: `探索後龍傳統街市與慈雲宮周邊人氣美食（黑輪伯、肉圓、粉粿），是海線旅途最佳補給站。`, axis: 'coast' }
+        ]
+      },
+      {
+        id: 'longgang',
+        name: '龍港',
+        en: 'Longgang',
+        line: 'coast',
+        lineLabel: '海岸線（海線）',
+        grade: '招呼站',
+        km: '舊稱公司寮漁港',
+        x: 258, y: 258,
+        labelPos: 'left',
+        isWood: false,
+        isHub: false,
+        highlight: `無人管理的純樸漁村小站，與漁村聚落僅一牆之隔，穿過圍牆小階梯即可進出車站；站內天橋即可俯瞰整個公司寮漁村與後龍溪海口大風車。`,
+        transits: [
+          { mode: '步行與自行車道', tag: '出站進漁村', desc: `穿越小階梯即抵公司寮漁村海堤，可沿海岸步道或自行車路線南下接往過港隧道。` },
+          { mode: 'LINE GO TAXI / 計程車', tag: '直上好望角', desc: `招呼站周邊無固定排班車，上山前往半天寮好望角建議以 App 預約叫車（約 8 分鐘）。` }
+        ],
+        spots: [
+          { id: 'sp-cape-good-hope', name: '半天寮好望角大風車與後龍過港隧道', durationHours: 2.0, transit: '叫車約 6–8 分鐘（或過港隧道步行 18 分）', exp: `站在海角高地遠眺巨型白色風車與海線鐵道蜿蜒海岸；順訪縣定歷史建築「後龍過港隧道」紅磚拱道。`, axis: 'coast' }
+        ]
+      },
+      {
+        id: 'baishatun',
+        name: '白沙屯',
+        en: 'Baishatun',
+        line: 'coast',
+        lineLabel: '海岸線（海線）',
+        grade: '三等站',
+        km: '媽祖信仰重鎮',
+        x: 204, y: 312,
+        labelPos: 'left',
+        isWood: false,
+        isHub: false,
+        highlight: `站名源自冬季東北季風吹拂堆積的白沙土丘（原名白沙墩），因每年徒步進香的「拱天宮媽祖婆」而享譽全台；車站後方沿著海堤即是平坦迷人的綠光海風自行車道。`,
+        transits: [
+          { mode: '步行與鎮上租借鐵馬', tag: '綠光海風自行車道', desc: `出站左轉往北步行約 10 分鐘達拱天宮；鎮上可租借單車沿海堤南下至新埔站（僅約 3 公里餘，散步不需 1 小時）。` },
+          { mode: '苗栗客運 5808', tag: '省道沿線接駁', desc: `站外台 1 線可搭 5808 往返通霄、苑裡、後龍與高鐵苗栗站。` },
+          { mode: 'LINE GO TAXI', tag: '串聯舊隧道群', desc: `前往過港貝化石層或鄰近鹽場可隨時線上叫車。` }
+        ],
+        spots: [
+          { id: 'sp-gongtiangong', name: '白沙屯拱天宮與海堤涼亭群', durationHours: 2.0, transit: '出站步行約 10–12 分鐘', exp: `參拜靈驗的白沙屯媽祖並大啖廟口美食，再走向海邊堤岸涼亭吹海風——裡頭擺滿居民搬來的藤椅沙發，人情味滿點。`, axis: 'coast' },
+          { id: 'sp-shilianyuan', name: '石蓮園火車餐廳與舊海線鐵路隧道', durationHours: 1.5, transit: '單車沿海堤 10 分鐘／叫車 5 分鐘', exp: `在面向台灣海峽的懷舊台鐵車廂內享用餐點賞海景，並可一探整修完善的舊海線鐵路隧道群。`, axis: 'coast' }
+        ]
+      },
+      {
+        id: 'xinpu',
+        name: '新埔',
+        en: 'Xinpu',
+        line: 'coast',
+        lineLabel: '海岸線（海線）',
+        grade: '乙種簡易站',
+        km: '台灣西部離海最近車站',
+        x: 184, y: 352,
+        labelPos: 'left',
+        isWood: true,
+        isHub: false,
+        highlight: `台灣西部離海最近的火車站，也是「海線五寶」日式木造車站之一！推開斜頂木站門便能清晰聽見海潮聲，如夢似幻的夕照海景向來是攝影迷朝聖首選。`,
+        transits: [
+          { mode: '步行漫遊', tag: '海堤與秋茂園', desc: `出站跨過西濱天橋即可達海堤與新埔國小，步行往南約 8 分鐘即抵秋茂園。` },
+          { mode: '綠光海風自行車道', tag: '串聯白沙屯站', desc: `從白沙屯沿海堤步行或騎單車前來新埔站極為輕鬆，沿途海灘乾淨純樸。` },
+          { mode: 'LINE GO TAXI / 客運 5808', tag: '往返通霄市區', desc: `傍晚五點後海風轉涼，可搭區間車或叫車前往通霄市區用餐。` }
+        ],
+        spots: [
+          { id: 'sp-xinpu-sea', name: '新埔木造車站夕照與新埔國小賞海盪鞦韆', durationHours: 1.5, transit: '出站即達／步行 4 分鐘', exp: `在西部最貼近海浪的 1922 年木造站房聽海等車，再到新埔國小操場面向大海盪鞦韆，重溫童年純粹時光。`, axis: 'coast' },
+          { id: 'sp-qiumaoyuan', name: '通霄秋茂園懷舊雕塑園區', durationHours: 1.0, transit: '步行約 8 分鐘', exp: `旅日僑胞黃秋茂博士興建的免門票園區，園內十二生肖、西遊記與八仙過海彩繪水泥塑像充滿獨一無二的懷舊魔幻感。`, axis: 'coast' }
+        ]
+      },
+      {
+        id: 'tongxiao',
+        name: '通霄',
+        en: 'Tongxiao',
+        line: 'coast',
+        lineLabel: '海岸線（海線）',
+        grade: '三等站',
+        km: '海線神社與濱海起點',
+        x: 160, y: 420,
+        labelPos: 'left',
+        isWood: false,
+        isHub: true,
+        highlight: `海岸線中段觀光大站，除區間車外，部分自強號（含 EMU3000 與普悠瑪）及莒光號亦有停靠，是前往虎頭山通霄神社、海水浴場與飛牛牧場的最佳起點。`,
+        transits: [
+          { mode: '苗栗客運 5808', tag: '免轉車往高鐵站', desc: `可直達高鐵苗栗站、後龍與苑裡；另有 5820 / 5821 往通霄山區福興、大坪頂。` },
+          { mode: 'LINE GO TAXI / 排班計程車', tag: '短程往神社海邊', desc: `海線公車班次間隔較長，往虎頭山通霄神社或通霄海水浴場建議叫車 5–7 分鐘即達。` },
+          { mode: 'YouBike / 站前步行', tag: '市區美食巡禮', desc: `出站周邊即為通霄市區美食圈，適合輕鬆覓食補給。` }
+        ],
+        spots: [
+          { id: 'sp-tongxiao-shrine', name: '虎頭山公園與通霄神社', durationHours: 1.5, transit: '叫車約 6 分鐘', exp: `建於 1937 年的苗栗縣歷史建築，保留鳥居、石燈籠、參道與忠烈祠改建拜殿，登頂可 360 度俯瞰通霄海岸線。`, axis: 'coast' },
+          { id: 'sp-tongxiao-beach', name: '通霄海水浴場與精鹽廠觀光工廠', durationHours: 2.0, transit: '叫車約 5–10 分鐘', exp: `踏浪玩沙、欣賞濱海遊憩區海岸景觀，並可順遊台鹽通霄精鹽廠體驗溫泉泡腳池與海洋鹹冰棒。`, axis: 'coast' },
+          { id: 'sp-flying-cow', name: '飛牛牧場', durationHours: 3.0, transit: '叫車或自駕約 18 分鐘', exp: `隱藏於通霄山谷中的廣闊草原牧場，適合親子近距離餵羊、擠牛奶與品嚐鮮乳製品。`, axis: 'coast' }
+        ]
+      },
+      {
+        id: 'yuanli',
+        name: '苑裡',
+        en: 'Yuanli',
+        line: 'coast',
+        lineLabel: '海岸線（海線）',
+        grade: '三等站',
+        km: '苗栗海線最南端・藺草之鄉',
+        x: 128, y: 488,
+        labelPos: 'left',
+        isWood: false,
+        isHub: false,
+        highlight: `苗栗海岸線最南端車站，曾以「苑裡蓆」藺草編織工藝聞名全台，站前老街熱鬧非凡，充滿傳統市場氣息、百年帽蓆行與人氣伴手禮。`,
+        transits: [
+          { mode: '步行 / YouBike', tag: '站前老街圈', desc: `出站步行 3 分鐘即達天下路百年老街、市場美食與垂坤等知名伴手禮店。` },
+          { mode: '苗栗客運 5808', tag: '往通霄・高鐵站', desc: `可經由通霄、後龍直達高鐵苗栗站。` },
+          { mode: 'LINE GO TAXI / 租車', tag: '山腳工藝巡禮', desc: `前往山腳地區的藺草文化館、日式宿舍群或華陶窯，建議叫車約 10–15 分鐘。` }
+        ],
+        spots: [
+          { id: 'sp-yuanli-rush', name: '苑裡老街與藺草文化館・山腳日式宿舍群', durationHours: 2.5, transit: '老街步行 3 分鐘／文化館叫車 10 分鐘', exp: `逛百年天下路帽蓆街吃苑裡魚丸肉圓，再到山腳地區欣賞台灣僅存的日治後期木造宿舍群與藺草編織藝術（文化館週一休館）。`, axis: 'coast' },
+          { id: 'sp-huataoyao', name: '華陶窯人文庭園', durationHours: 2.0, transit: '叫車約 15 分鐘', exp: `結合台灣傳統紅磚建築、植物生態與柴燒陶藝的景觀園區，可遠眺火炎山與大安溪沖積扇平原。`, axis: 'coast' }
+        ]
+      },
+      {
+        id: 'zaoqiao',
+        name: '造橋',
+        en: 'Zaoqiao',
+        line: 'mountain',
+        lineLabel: '臺中線（山線）',
+        grade: '招呼站',
+        km: '基隆起 130.7 km',
+        x: 432, y: 204,
+        labelPos: 'right',
+        isWood: false,
+        isHub: false,
+        highlight: `臺中線（山線）進入苗栗後的第一座靜謐小站，坐落於造橋鄉農村丘陵之間，保有純樸田園鐵道風景，鄰近早期木炭產業文化館舍與休閒渡假村。`,
+        transits: [
+          { mode: '臺鐵山線區間車', tag: '往竹南／高鐵豐富', desc: `招呼站僅停靠區間車，南北向一站即達竹南或豐富站。` },
+          { mode: '苗栗客運 5803', tag: '省道轉乘', desc: `經由造橋銜接高鐵苗栗站、苗栗市區與頭份竹南。` },
+          { mode: 'LINE GO TAXI / 計程車', tag: '往景點最便利', desc: `前往木炭博物館或香格里拉樂園建議預約叫車約 8–12 分鐘。` }
+        ],
+        spots: [
+          { id: 'sp-zaoqiao-charcoal', name: '造橋木炭博物館與香格里拉樂園', durationHours: 2.0, transit: '叫車約 8–12 分鐘', exp: `認識昔日苗栗山林傳統相思木炭燒製產業歷史，或至丘陵歐式庭園樂園親子同遊。`, axis: 'mountain' }
+        ]
+      },
+      {
+        id: 'fengfu',
+        name: '豐富／高鐵苗栗',
+        en: 'Fengfu / THSR Miaoli',
+        line: 'hub',
+        lineLabel: '山線 × 高鐵共站轉乘樞紐',
+        grade: '簡易站＋高鐵站',
+        km: '基隆起 136.6 km',
+        x: 414, y: 256,
+        labelPos: 'right',
+        isWood: false,
+        isHub: true,
+        highlight: `外縣市旅客進出苗栗最快的門戶！臺鐵豐富站北遷後緊鄰「高鐵苗栗站 5 號出口」，出站無縫轉乘山線區間車，南下一站僅 4–5 分鐘即抵苗栗車站，亦可搭乘免費高鐵快捷公車暢遊山海。`,
+        transits: [
+          { mode: '台灣高鐵 ⇄ 臺鐵連通廊道', tag: '5 號出口共站', desc: `步行 2 分鐘無縫轉乘臺鐵山線區間車，北往造橋、竹南，南往苗栗（4 分鐘）、銅鑼、三義。` },
+          { mode: '高鐵快捷公車 101 / 101A / 101B / 101C', tag: '高鐵旅客免費', desc: `往竹南科學園區、育達科大、苗栗火車站西站（約 17 分）、苗栗工藝園區與雪霸管理處（約 77 分）。` },
+          { mode: '苗栗客運 5808 / 5803 / 5815 / 5816', tag: '直達海線免轉火車', desc: `5808 直達後龍、通霄與苑裡；5807A 往後龍、頭份與新竹；5815 往灣瓦（好望角方向）。` },
+          { mode: 'LINE GO 門市租車', tag: '高鐵三路 268 號', desc: `設有實體租車門市（08:00–20:00），適合下高鐵直接取車開啟苗栗多日深度自駕遊。` }
+        ],
+        spots: [
+          { id: 'sp-yingcai-academy', name: '後龍英才書院（閩南傳統書院）', durationHours: 1.0, transit: '叫車或步行約 8–12 分鐘', exp: `鄰近高鐵苗栗站新港一帶的閩南式傳統建築書院，紅牆瓦頂與庭園池水適合安排作為高鐵抵達後的第一站。`, axis: 'mountain' },
+          { id: 'sp-craft-park', name: '苗栗工藝園區與苗栗特色館', durationHours: 2.0, transit: '高鐵快捷 101 約 35–48 分鐘／自駕 15 分', exp: `沿 101 快捷公車東行公館鄉，欣賞苗栗傳統陶瓷、木雕與竹編工藝展演，感受客家文化底蘊。`, axis: 'mountain' }
+        ]
+      },
+      {
+        id: 'miaoli',
+        name: '苗栗',
+        en: 'Miaoli',
+        line: 'mountain',
+        lineLabel: '臺中線（山線）核心大站',
+        grade: '一等站',
+        km: '基隆起 140.6 km',
+        x: 408, y: 308,
+        labelPos: 'right',
+        isWood: false,
+        isHub: true,
+        highlight: `苗栗縣治門戶與山線第一大站（每日約 126 班，停靠自強號、普悠瑪與區間車）。跨站式站房東側前站通往市區客家美食商圈，西側後站出站即是「苗栗火車頭園區」與「英才夜市」！`,
+        transits: [
+          { mode: '步行出後站（西站）', tag: '出站即達景點', desc: `後站旁即為 2025 年開園的苗栗火車頭園區，以及每週三、五、六、日開攤的英才夜市。` },
+          { mode: 'LINE GO 共享汽車（前後站）', tag: '24H 自助取還', desc: `前站中山路 25 號與後站英才路 186 號皆設共享汽車站點（00:00–23:59），是串聯三義、大湖、南庄的自駕最佳基地。` },
+          { mode: '苗栗客運 5656 / 快捷 101', tag: '往大湖・雪霸', desc: `5656 往返大湖酒莊；高鐵快捷 101 停靠苗栗火車站（西站）往高鐵站與雪霸管理處。` },
+          { mode: '站前排班計程車 / LINE GO TAXI', tag: '市區短程接駁', desc: `前往貓貍山公園（2km）或功維敘隧道（2.2km）叫車 6–10 分鐘即達，省力免找車位。` }
+        ],
+        spots: [
+          { id: 'sp-locomotive-park', name: '苗栗火車頭園區與英才夜市', durationHours: 2.5, transit: '後站西口步行 2 分鐘', exp: `由鐵道文物展示館與舊宿舍群改建於 2025 年開園，展示多輛退役火車頭；傍晚（三五六日）順逛後站旁最大規模英才夜市。`, axis: 'mountain' },
+          { id: 'sp-gongweixu', name: '功維敘隧道與貓貍山公園', durationHours: 2.0, transit: '叫車約 8 分鐘（直線 2.2 km）', exp: `漫步百年舊山線紅磚拱型鐵路隧道（現改為人行步道），再上貓貍山公園綠意步道俯瞰苗栗市區全景。`, axis: 'mountain' },
+          { id: 'sp-dahu-strawberry', name: '大湖酒莊（草莓文化館）與泰安溫泉', durationHours: 3.5, transit: '客運 5656 約 35 分／租車約 25 分', exp: `冬季限定大湖採草莓體驗、品嚐草莓酒與客家美食，或深入泰安溫泉鄉享受山谷美人湯。`, axis: 'mountain' }
+        ]
+      },
+      {
+        id: 'nanshi',
+        name: '南勢',
+        en: 'Nanshi',
+        line: 'mountain',
+        lineLabel: '臺中線（山線）',
+        grade: '招呼站',
+        km: '基隆起 147.2 km',
+        x: 384, y: 372,
+        labelPos: 'left',
+        isWood: false,
+        isHub: false,
+        highlight: `隱身於苗栗市南端丘陵谷地的「秘境車站」，原為調度用的號誌站，月台兩側綠樹與茶園環繞，人煙稀少，是鐵道攝影與靜謐漫步的好去處。`,
+        transits: [
+          { mode: '臺鐵山線區間車', tag: '秘境招呼站', desc: `僅停靠區間車，無人看管，進出請使用電子票證感應。` },
+          { mode: '步行 / LINE GO TAXI', tag: '丘陵茶園小徑', desc: `周邊公車較少，適合步行探索八甲茶區緩坡，或以 App 預約叫車接駁至聯大八甲校區與銅鑼。` }
+        ],
+        spots: [
+          { id: 'sp-nanshi-secret', name: '南勢秘境車站與八甲茶區丘陵小徑', durationHours: 1.0, transit: '出站步行漫遊', exp: `在無喧囂的階梯式山坡月台捕捉山線列車穿越茶園山谷的畫面，享受片刻遠離塵囂的鐵道時光。`, axis: 'mountain' }
+        ]
+      },
+      {
+        id: 'tongluo',
+        name: '銅鑼',
+        en: 'Tongluo',
+        line: 'mountain',
+        lineLabel: '臺中線（山線）',
+        grade: '三等站',
+        km: '基隆起 151.4 km',
+        x: 376, y: 422,
+        labelPos: 'left',
+        isWood: false,
+        isHub: false,
+        highlight: `舊稱「銅鑼灣」，介於苗栗與三義之間的客家文化與茶鄉重鎮！每年秋季九湖台地的雪白杭菊花海、終年翠綠的銅鑼茶廠與宏偉的臺灣客家文化館皆以此為門戶。`,
+        transits: [
+          { mode: 'LINE GO TAXI / 計程車', tag: '站前無租車點', desc: `銅鑼站周邊無汽車租車門市，往銅鑼茶廠、臺灣客家文化館與客家大院建議叫車（約 8–12 分鐘）。` },
+          { mode: '臺鐵區間車', tag: '串聯苗栗與三義', desc: `北上 11 分鐘達苗栗取車；南下一站 7 分鐘即抵三義車站。` }
+        ],
+        spots: [
+          { id: 'sp-tongluo-tea', name: '銅鑼茶廠與九湖杭菊花海', durationHours: 2.0, transit: '叫車約 8–10 分鐘', exp: `坐在大片玻璃景觀窗前品茗東方美人茶與客家茶點，遠眺台地茶園風光與火車飛馳而過；秋季更可賞雪白與金黃杭菊花毯。`, axis: 'mountain' },
+          { id: 'sp-hakka-museum', name: '臺灣客家文化館與銅鑼客家大院', durationHours: 2.0, transit: '叫車約 10–12 分鐘', exp: `以現代建築詮釋全球客家文化的展覽殿堂，完整呈現苗栗客家生活、工藝與聚落記憶（另可順遊大院桐花公園）。`, axis: 'mountain' }
+        ]
+      },
+      {
+        id: 'sanyi',
+        name: '三義',
+        en: 'Sanyi',
+        line: 'mountain',
+        lineLabel: '臺中線（山線）× 舊山線分歧',
+        grade: '三等站',
+        km: '基隆起 158.8 km',
+        x: 362, y: 512,
+        labelPos: 'left',
+        isWood: false,
+        isHub: true,
+        highlight: `苗栗山城小旅行的核心起點！舊稱三叉河驛（1903 年啟用），現行站房落成於 2000 年，舊山線鐵道即由車站南端分出通往勝興；僅停靠區間車與區間快車（每日約 53 班）。`,
+        transits: [
+          { mode: '三義幸福巴士「丁線（假日觀光）」', tag: '假日專屬接駁', desc: `僅假日行駛，由三義火車站發車串聯三義木雕博物館、勝興車站、龍騰斷橋與水美木雕街。` },
+          { mode: 'LINE GO TAXI / 站前計程車', tag: '平日或家庭首選', desc: `山區景點分散且多彎路，平日無丁線公車時，叫車往勝興或龍騰約 12–18 分鐘最省時。` },
+          { mode: '自駕租車建議', tag: '於苗栗站取車', desc: `三義站周邊無共享租車點，若欲一次深度暢遊三義＋銅鑼＋大湖，建議先於苗栗站取車南下。` }
+        ],
+        spots: [
+          { id: 'sp-wood-museum', name: '三義木雕博物館與水美木雕街', durationHours: 2.0, transit: '幸福巴士丁線或叫車 6–8 分鐘', exp: `台灣唯一以木雕為主題的縣立博物館（全票 80 元，週一休館，16:30 停止售票），走出館外即達樟木飄香的水美木雕老街。`, axis: 'mountain' },
+          { id: 'sp-huoyan-mountain', name: '火炎山生態觀景區（小百岳 No.035）', durationHours: 3.0, transit: '叫車或自駕約 12–15 分鐘', exp: `壯觀的礫岩惡地「台版大峽谷」地景，適合體力充沛的登山客挑戰南鞍古道 O 型縱走。`, axis: 'mountain' }
+        ]
+      },
+      {
+        id: 'shengxing',
+        name: '勝興',
+        en: 'Shengxing',
+        line: 'old',
+        lineLabel: '舊山線文化保存（鐵道自行車 A/B 站）',
+        grade: '舊山線歷史站',
+        km: '舊山線 164.6 km・台灣西部鐵道最高點',
+        x: 398, y: 562,
+        labelPos: 'right',
+        isWood: true,
+        isHub: false,
+        highlight: `舊山線鐵道停駛（1998 年）後完整保存的日式木造車站，昔日為台灣西部縱貫鐵路最高點（十六份號誌站）。如今是舊山線鐵道自行車 A 路線起點與客家擂茶老街中心。`,
+        transits: [
+          { mode: '由三義站轉乘（幸福巴士丁線／TAXI）', tag: '車程 12–15 分', desc: `臺鐵列車目前不駛入舊山線，需從三義站搭假日幸福巴士丁線、叫車或自駕抵達。` },
+          { mode: '舊山線鐵道自行車（Rail Bike）', tag: 'A／B 路線', desc: `A 線自勝興站出發經魚藤坪鐵橋至南斷橋秘境；B 線往返龍騰站與勝興站（單趟含解說約 70–80 分，需提前網路訂票並於發車前 30 分鐘取票）。` }
+        ],
+        spots: [
+          { id: 'sp-shengxing-street', name: '勝興車站木造古蹟與勝興老街客家擂茶', durationHours: 2.0, transit: '自三義站車程約 12–15 分鐘', exp: `在西部鐵道最高點海拔紀念碑旁漫步鐵軌、走進勝興老街DIY手磨客家擂茶、品嚐客家板條與竹筒飯。`, axis: 'old' },
+          { id: 'sp-railbike-a', name: '舊山線鐵道自行車 Rail Bike（A/B 路線）', durationHours: 1.5, transit: '勝興站報到取票', exp: `騎乘電動輔助四輪鐵道車穿越百年 2 號隧道燈光投影與高空鐵橋，官網票價 A 線 NT$285、B 線 NT$230（建議乘車前 90 天內預訂）。`, axis: 'old' }
+        ]
+      },
+      {
+        id: 'yutengping',
+        name: '魚藤坪（龍騰斷橋）',
+        en: 'Yutengping / Longteng',
+        line: 'old',
+        lineLabel: '舊山線文化保存（鐵道自行車 B/C 站）',
+        grade: '舊山線鐵道遺址',
+        km: '1935 年關刀山大地震地標',
+        x: 376, y: 608,
+        labelPos: 'left',
+        isWood: false,
+        isHub: false,
+        highlight: `舊山線最具代表性的鐵道地景！1935 年關刀山大地震震毀的紅磚糯米拱橋遺址矗立山谷之間，同時是舊山線鐵道自行車 B、C 路線的報到站（龍騰站）。`,
+        transits: [
+          { mode: '由三義站轉乘（幸福巴士丁線／TAXI）', tag: '車程 15–18 分', desc: `假日可搭三義幸福巴士丁線直達；平日建議由三義站叫 LINE GO TAXI 或自駕前往。` },
+          { mode: '舊山線鐵道自行車 C 路線', tag: '龍騰站報到', desc: `從龍騰站出發，高空行經魚藤坪鐵橋遠眺斷橋北橋墩，一路穿越 3～6 號隧道探秘（官網票價 NT$285）。` }
+        ],
+        spots: [
+          { id: 'sp-longteng-bridge', name: '龍騰斷橋南北遺址與鐵道自行車 C 路線', durationHours: 2.0, transit: '自三義站車程 15–18 分／勝興串遊', exp: `免費參觀震撼人心的紅磚橋墩北斷橋與秘境南斷橋，從鐵道自行車高空鐵橋上俯瞰整座百年磚橋與山谷油桐景致。`, axis: 'old' }
+        ]
+      }
+    ];
+
+    // Flatten spots with parent station metadata
+    const ALL_SPOTS = [];
+    STATIONS.forEach(st => {
+      st.spots.forEach(sp => {
+        ALL_SPOTS.push({
+          ...sp,
+          stationId: st.id,
+          stationName: st.name,
+          stationLine: st.line,
+          stationX: st.x,
+          stationY: st.y
+        });
+      });
+    });
+
+    // Classic Built-in Presets
+    const PRESETS = [
+      {
+        id: 'preset-coast-wood',
+        title: `海線風車與日式木造車站之旅`,
+        duration: 'half',
+        durationLabel: `半日遊（約 4–5 小時）`,
+        badgeClass: 'badge-emerald',
+        desc: `串聯「海線五寶」木造老站與離海最近的鐵道海堤，從新埔夕照、白沙屯媽祖到龍港好望角大風車，感受人潮稀少卻濃郁的海角風情。`,
+        routePreview: `龍港（好望角）→ 白沙屯（拱天宮／海堤）→ 新埔（木造站夕照）`,
+        spotIds: ['sp-cape-good-hope', 'sp-gongtiangong', 'sp-xinpu-sea']
+      },
+      {
+        id: 'preset-miaoli-city',
+        title: `苗栗市區鐵道與紅磚隧道微旅行`,
+        duration: 'half',
+        durationLabel: `半日遊（約 4.5 小時）`,
+        badgeClass: 'badge-terracotta',
+        desc: `高鐵苗栗站快速轉乘山線至苗栗車站，走訪 2025 年新開園的苗栗火車頭園區、百年功維敘紅磚隧道與後站英才夜市。`,
+        routePreview: `高鐵苗栗（豐富）→ 苗栗（火車頭園區 → 功維敘隧道 → 英才夜市）`,
+        spotIds: ['sp-yingcai-academy', 'sp-locomotive-park', 'sp-gongweixu']
+      },
+      {
+        id: 'preset-old-mountain',
+        title: `舊山線鐵道自行車與客家文化之旅`,
+        duration: '1day',
+        durationLabel: `一日遊（約 7–8 小時）`,
+        badgeClass: 'badge-terracotta',
+        desc: `深入三義木雕重鎮與舊山線經典地景！體驗 Rail Bike 高空俯瞰龍騰斷橋、漫步勝興老街擂茶，並延伸銅鑼茶廠或客家文化館。`,
+        routePreview: `銅鑼（茶廠／客家館）→ 三義（木雕博物館）→ 勝興（Rail Bike）→ 龍騰斷橋`,
+        spotIds: ['sp-tongluo-tea', 'sp-wood-museum', 'sp-shengxing-street', 'sp-railbike-a', 'sp-longteng-bridge']
+      },
+      {
+        id: 'preset-shitoushan',
+        title: `獅頭山古道 × 南庄老街好行一日遊`,
+        duration: '1day',
+        durationLabel: `一日遊（約 7 小時）`,
+        badgeClass: 'badge-emerald',
+        desc: `免開車搭火車＋公車去爬山！於竹南車站轉乘台灣好行 5805A 南庄線，走訪小百岳獅頭山古道、望月亭縣界、勸化堂與南庄桂花巷。`,
+        routePreview: `竹南車站 → 好行 5805A → 獅頭山古道＆勸化堂 → 南庄老街`,
+        spotIds: ['sp-zhunan-park', 'sp-shitoushan', 'sp-nanzhuang']
+      },
+      {
+        id: 'preset-mountain-sea-2day',
+        title: `苗栗山海深度遊（木雕斷橋 × 海風夕照）`,
+        duration: '2day',
+        durationLabel: `二日遊（山海雙線精選）`,
+        badgeClass: 'badge-brass',
+        desc: `Day 1 暢遊山線三義木雕、勝興車站、龍騰斷橋與銅鑼文化館；Day 2 切往海線後龍好望角、白沙屯拱天宮、新埔木造車站與崎頂子母隧道！`,
+        routePreview: `三義・勝興・龍騰・銅鑼（宿）→ 好望角・白沙屯・新埔・崎頂`,
+        spotIds: ['sp-wood-museum', 'sp-shengxing-street', 'sp-longteng-bridge', 'sp-hakka-museum', 'sp-cape-good-hope', 'sp-gongtiangong', 'sp-xinpu-sea', 'sp-qiding-tunnel']
+      },
+      {
+        id: 'preset-grand-3day',
+        title: `苗栗全區山海鐵道大縱走`,
+        duration: '3day',
+        durationLabel: `三日遊（全境慢旅體驗）`,
+        badgeClass: 'badge-brass',
+        desc: `三天完整走遍苗栗北中南山海代表站：海線木造古蹟群與苑裡藺草工藝、三義舊山線雙路線、以及大湖採草莓與苗栗火車頭園區，從容不趕路。`,
+        routePreview: `崎頂・談文・白沙屯・通霄・苑裡 → 三義・勝興・龍騰・銅鑼 → 大湖・苗栗・高鐵賦歸`,
+        spotIds: ['sp-qiding-tunnel', 'sp-tanwen-wood', 'sp-gongtiangong', 'sp-xinpu-sea', 'sp-tongxiao-shrine', 'sp-yuanli-rush', 'sp-wood-museum', 'sp-railbike-a', 'sp-longteng-bridge', 'sp-tongluo-tea', 'sp-dahu-strawberry', 'sp-locomotive-park', 'sp-gongweixu']
+      }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    let appState = {
+      selectedStationId: 'sanyi',
+      lineFilter: 'all',
+      durationFilter: 'all',
+      selectedSpotIds: [],
+      activePresetId: null
+    };
+
+    // =========================================================================
+    // 3. HELPER FUNCTIONS (Transit & Ordering Logic)
+    // =========================================================================
+    function getStationById(id) {
+      return STATIONS.find(s => s.id === id) || STATIONS[0];
+    }
+
+    function getLineBadgeClass(line) {
+      if (line === 'coast') return 'badge-emerald';
+      if (line === 'mountain') return 'badge-terracotta';
+      return 'badge-brass';
+    }
+
+    function getDotClass(line) {
+      if (line === 'coast') return 'dot-coast';
+      if (line === 'mountain') return 'dot-mountain';
+      if (line === 'old') return 'dot-old';
+      return 'dot-hub';
+    }
+
+    // North-to-South topological order for logical railway routing
+    const RAIL_ORDER = {
+      qiding: 1, zhunan: 2,
+      zaoqiao: 3, fengfu: 4, miaoli: 5, nanshi: 6, tongluo: 7, sanyi: 8, shengxing: 9, yutengping: 10,
+      tanwen: 11, dashan: 12, houlong: 13, longgang: 14, baishatun: 15, xinpu: 16, tongxiao: 17, yuanli: 18
+    };
+
+    function getOrderedSelectedSpots() {
+      const selected = appState.selectedSpotIds
+        .map(id => ALL_SPOTS.find(sp => sp.id === id))
+        .filter(Boolean);
+
+      // If an active preset is selected and exact items match, preserve preset's curated sequence; otherwise sort logically by line & N-S order
+      if (appState.activePresetId) {
+        const preset = PRESETS.find(p => p.id === appState.activePresetId);
+        if (preset) {
+          const orderMap = {};
+          preset.spotIds.forEach((sid, idx) => { orderMap[sid] = idx; });
+          return selected.slice().sort((a, b) => {
+            const oa = orderMap[a.id] !== undefined ? orderMap[a.id] : 999;
+            const ob = orderMap[b.id] !== undefined ? orderMap[b.id] : 999;
+            if (oa !== ob) return oa - ob;
+            return (RAIL_ORDER[a.stationId] || 99) - (RAIL_ORDER[b.stationId] || 99);
+          });
+        }
+      }
+
+      return selected.slice().sort((a, b) => (RAIL_ORDER[a.stationId] || 99) - (RAIL_ORDER[b.stationId] || 99));
+    }
+
+    function computeTransferAdvice(fromSpot, toSpot) {
+      if (!fromSpot || !toSpot) return '';
+      if (fromSpot.stationId === toSpot.stationId) {
+        return `同屬【${toSpot.stationName}站】生活圈：可步行、YouBike 或站前叫 LINE GO TAXI 銜接（約 5–12 分鐘）。`;
+      }
+      const stA = getStationById(fromSpot.stationId);
+      const stB = getStationById(toSpot.stationId);
+
+      // Old Mountain Line pair
+      if ((stA.id === 'sanyi' || stA.id === 'shengxing' || stA.id === 'yutengping') &&
+          (stB.id === 'sanyi' || stB.id === 'shengxing' || stB.id === 'yutengping')) {
+        return `舊山線串遊：搭乘【三義幸福巴士丁線（假日）】、LINE GO TAXI（約 10–15 分鐘）或直接騎乘舊山線鐵道自行車往返勝興與龍騰。`;
+      }
+
+      // Coast to Coast
+      if ((stA.line === 'coast' || stA.id === 'qiding' || stA.id === 'zhunan') &&
+          (stB.line === 'coast' || stB.id === 'qiding' || stB.id === 'zhunan')) {
+        if ((stA.id === 'baishatun' && stB.id === 'xinpu') || (stA.id === 'xinpu' && stB.id === 'baishatun')) {
+          return `可搭臺鐵海線區間車（僅約 3 分鐘），更推薦沿「綠光海風自行車道」沿海堤散步或騎單車直達（約 40–55 分鐘）。`;
+        }
+        return `搭乘【臺鐵海岸線區間車】由 ${stA.name}站 ➔ ${stB.name}站（海線約每小時一班，出站後依車站接駁前往）。`;
+      }
+
+      // Mountain to Mountain
+      if ((stA.line === 'mountain' || stA.id === 'zhunan' || stA.id === 'fengfu') &&
+          (stB.line === 'mountain' || stB.id === 'zhunan' || stB.id === 'fengfu')) {
+        if (stB.id === 'shengxing' || stB.id === 'yutengping') {
+          return `搭乘【臺鐵山線區間車】至三義站，出站轉乘三義幸福巴士丁線（假日）或 LINE GO TAXI 前往 ${stB.name}（約 12–18 分鐘）。`;
+        }
+        return `搭乘【臺鐵臺中線（山線）區間車】由 ${stA.name}站 ➔ ${stB.name}站（班次密集，出站轉乘公車或叫車）。`;
+      }
+
+      // Cross-line (Mountain <-> Coast)
+      if ((stA.id === 'fengfu' || stA.id === 'miaoli') && (stB.id === 'houlong' || stB.id === 'tongxiao' || stB.id === 'yuanli')) {
+        return `跨線快速接駁：於豐富站（高鐵苗栗站）轉搭【苗栗客運 5808】免轉火車直達 ${stB.name}；或自駕／LINE GO 租車橫越東西向約 18–25 分鐘。`;
+      }
+      if ((stB.id === 'fengfu' || stB.id === 'miaoli') && (stA.id === 'houlong' || stA.id === 'tongxiao' || stA.id === 'yuanli')) {
+        return `跨線快速接駁：由 ${stA.name} 搭乘【苗栗客運 5808】直達高鐵苗栗站（豐富站），再轉乘山線區間車 4 分鐘進苗栗市。`;
+      }
+      return `跨山海線轉乘：可搭區間車至【竹南車站】切換山線／海線（或於苗栗站取用 LINE GO 租車跨鄉鎮直達，最節省候車時間）。`;
+    }
+
+    function recommendTripDuration(totalHours, distinctStations) {
+      if (totalHours <= 5 && distinctStations <= 3) return `半日遊`;
+      if (totalHours <= 9) return `一日遊`;
+      if (totalHours <= 17) return `二日遊`;
+      return `三日遊`;
+    }
+
+    // =========================================================================
+    // 4. RENDERING FUNCTIONS
+    // =========================================================================
+    function renderStationStrip() {
+      const container = document.getElementById('station-strip');
+      if (!container) return;
+      let html = '';
+      STATIONS.forEach(st => {
+        const matches = matchesLineFilter(st);
+        const isSelected = st.id === appState.selectedStationId;
+        const cls = `station-chip${isSelected ? ' is-selected' : ''}${matches ? '' : ' is-hidden'}`;
+        html += `<button type="button" class="${cls}" onclick="selectStationById('${st.id}')">` +
+          `<span class="dot-line ${getDotClass(st.line)}"></span>` +
+          `<span>${st.name}</span>` +
+          (st.isWood ? `<span style="font-size:10px;opacity:0.75;">木</span>` : '') +
+          `</button>`;
+      });
+      container.innerHTML = html;
+    }
+
+    function matchesLineFilter(st) {
+      if (appState.lineFilter === 'all') return true;
+      if (appState.lineFilter === 'wood') return st.isWood;
+      if (appState.lineFilter === 'mountain') return st.line === 'mountain' || st.line === 'hub';
+      if (appState.lineFilter === 'coast') return st.line === 'coast' || st.id === 'zhunan' || st.id === 'qiding';
+      if (appState.lineFilter === 'old') return st.line === 'old' || st.id === 'sanyi';
+      return true;
+    }
+
+    function renderMapStations() {
+      const layer = document.getElementById('map-stations-layer');
+      const overlay = document.getElementById('map-route-overlay');
+      const badge = document.getElementById('map-active-route-badge');
+      if (!layer || !overlay) return;
+
+      // Render active itinerary route overlay if spots are selected
+      const ordered = getOrderedSelectedSpots();
+      const routeStationIds = [];
+      ordered.forEach(sp => {
+        if (routeStationIds[routeStationIds.length - 1] !== sp.stationId) {
+          routeStationIds.push(sp.stationId);
+        }
+      });
+
+      let overlayHtml = '';
+      if (routeStationIds.length >= 2) {
+        const pts = routeStationIds.map(id => {
+          const st = getStationById(id);
+          return `${st.x},${st.y}`;
+        });
+        overlayHtml += `<polyline points="${pts.join(' ')}" fill="none" stroke="var(--primary)" stroke-width="6" stroke-opacity="0.28" stroke-linecap="round" stroke-linejoin="round"/>`;
+        overlayHtml += `<polyline points="${pts.join(' ')}" fill="none" stroke="var(--on-primary-container)" stroke-width="2" stroke-dasharray="6 4" stroke-linecap="round" stroke-linejoin="round"/>`;
+      }
+      overlay.innerHTML = overlayHtml;
+
+      if (badge) {
+        if (routeStationIds.length > 0) {
+          badge.textContent = `地圖路線標示：${routeStationIds.map(id => getStationById(id).name).join(' ➔ ')}`;
+        } else {
+          badge.textContent = `點擊地圖圓點查看出站接駁`;
+        }
+      }
+
+      // Render Station Nodes
+      let html = '';
+      STATIONS.forEach(st => {
+        const matches = matchesLineFilter(st);
+        const isSelected = st.id === appState.selectedStationId;
+        const routeIdx = routeStationIds.indexOf(st.id);
+        const inRoute = routeIdx !== -1;
+
+        let strokeColor = 'var(--primary)';
+        if (st.line === 'coast') strokeColor = 'var(--tertiary)';
+        else if (st.line === 'old') strokeColor = 'var(--secondary)';
+        else if (st.line === 'hub') strokeColor = 'var(--on-surface)';
+
+        const fillColor = isSelected ? strokeColor : (inRoute ? 'var(--primary-container)' : 'var(--surface-elevated)');
+        const radius = st.isHub ? 9 : 7;
+
+        // Label positioning
+        let lx = st.x + 13;
+        let ly = st.y + 4;
+        let anchor = 'start';
+        let boxX = st.x + 10;
+        if (st.labelPos === 'left') {
+          lx = st.x - 13;
+          anchor = 'end';
+          boxX = st.x - 10 - (st.name.length * 13 + 12);
+        }
+        const boxW = st.name.length * 13 + 12 + (st.isWood ? 14 : 0) + (st.id === 'fengfu' ? 24 : 0);
+        if (st.labelPos === 'left') {
+          boxX = st.x - 10 - boxW;
+        }
+
+        const labelDisplay = st.id === 'fengfu' ? '豐富/高鐵' : (st.id === 'yutengping' ? '魚藤坪' : st.name);
+
+        html += `<g class="station-node${isSelected ? ' is-selected' : ''}${matches ? '' : ' is-dimmed'}" ` +
+          `tabindex="0" role="button" aria-label="${st.name}車站，${st.lineLabel}" ` +
+          `onclick="selectStationById('${st.id}')" ` +
+          `onkeydown="handleStationKeydown(event, '${st.id}')">`;
+
+        // Pulse / Focus outer ring
+        if (isSelected || inRoute) {
+          html += `<circle class="station-ring" cx="${st.x}" cy="${st.y}" r="${radius + 5}" fill="none" stroke="${inRoute ? 'var(--primary)' : strokeColor}" stroke-width="${isSelected ? 2.5 : 1.8}" opacity="0.85"/>`;
+        } else {
+          html += `<circle class="station-ring" cx="${st.x}" cy="${st.y}" r="${radius + 4}" fill="none" stroke="transparent" stroke-width="2" opacity="0"/>`;
+        }
+
+        // Station circle
+        html += `<circle cx="${st.x}" cy="${st.y}" r="${radius}" fill="${fillColor}" stroke="${strokeColor}" stroke-width="2.5"/>`;
+
+        // Wood station tiny square marker or Route step badge
+        if (inRoute) {
+          html += `<circle cx="${st.x}" cy="${st.y}" r="8" fill="var(--primary)"/>`;
+          html += `<text x="${st.x}" y="${st.y + 3.5}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--on-primary)">${routeIdx + 1}</text>`;
+        } else if (st.isWood) {
+          html += `<rect x="${st.x - 3}" y="${st.y - 3}" width="6" height="6" rx="1" fill="${isSelected ? 'var(--on-primary)' : 'var(--secondary)'}"/>`;
+        }
+
+        // Label background + text
+        html += `<rect class="station-label-bg" x="${boxX}" y="${st.y - 10}" width="${boxW}" height="20" rx="4"/>`;
+        html += `<text class="station-label-text" x="${lx}" y="${ly}" text-anchor="${anchor}">${labelDisplay}${st.isWood ? ' ⌂' : ''}</text>`;
+        html += `</g>`;
+      });
+
+      layer.innerHTML = html;
+    }
+
+    function renderInspector() {
+      const panel = document.getElementById('station-inspector');
+      if (!panel) return;
+      const st = getStationById(appState.selectedStationId);
+
+      let html = `
+        <div class="inspector-head">
+          <div>
+            <h3 class="inspector-station-name">${st.name}車站 <span class="inspector-en">${st.en}</span></h3>
+            <div class="badge-row">
+              <span class="${getLineBadgeClass(st.line)}">${st.lineLabel}</span>
+              <span class="badge-brass">${st.grade}</span>
+              <span class="badge-brass">${st.km}</span>
+              ${st.isWood ? '<span class="badge-emerald">日式木造建築</span>' : ''}
+            </div>
+          </div>
+        </div>
+        <div class="inspector-highlight">${st.highlight}</div>
+      `;
+
+      // Outbound Transits
+      html += `<div class="subpanel-title">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M8 6v6M16 6v6M2 12h20M4 18h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2z"/>
+          <circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>
+        </svg>
+        <span>出站轉乘接駁交通對照</span>
+      </div>`;
+      html += `<div class="transit-list">`;
+      st.transits.forEach(t => {
+        html += `
+          <div class="transit-card">
+            <div class="transit-head">
+              <span>${t.mode}</span>
+              <span class="transit-tag">${t.tag}</span>
+            </div>
+            <p class="transit-desc">${t.desc}</p>
+          </div>
+        `;
+      });
+      html += `</div>`;
+
+      // Reachable Attractions
+      html += `<div class="subpanel-title">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
+        </svg>
+        <span>搭乘可達熱門景點與預估車程</span>
+      </div>`;
+      html += `<div class="spot-list">`;
+      st.spots.forEach(sp => {
+        const isAdded = appState.selectedSpotIds.includes(sp.id);
+        html += `
+          <div class="spot-card">
+            <div>
+              <p class="spot-name">${sp.name}</p>
+              <p class="spot-meta">${sp.transit}・建議停留 ${sp.durationHours} 小時</p>
+              <p class="spot-exp">${sp.exp}</p>
+            </div>
+            <button type="button" class="spot-add-btn${isAdded ? ' is-added' : ''}" onclick="toggleSpot('${sp.id}')">
+              ${isAdded ? '✓ 已加入行程' : '+ 加入行程'}
+            </button>
+          </div>
+        `;
+      });
+      html += `</div>`;
+
+      panel.innerHTML = html;
+    }
+
+    function renderPresets() {
+      const grid = document.getElementById('preset-grid');
+      if (!grid) return;
+
+      let html = '';
+      PRESETS.forEach(p => {
+        const matchesDur = appState.durationFilter === 'all' || appState.durationFilter === p.duration;
+        const isActive = appState.activePresetId === p.id;
+        html += `
+          <article class="preset-card${isActive ? ' is-active-preset' : ''}${matchesDur ? '' : ' is-hidden'}">
+            <div>
+              <span class="${p.badgeClass}">${p.durationLabel}</span>
+              <h3 class="preset-title">${p.title}</h3>
+              <p class="preset-desc">${p.desc}</p>
+              <div class="preset-route-preview">${p.routePreview}</div>
+            </div>
+            <button type="button" class="${isActive ? 'btn-primary' : 'btn-secondary'}" style="width:100%;" onclick="applyPreset('${p.id}')">
+              ${isActive ? '✓ 目前已套用此經典路線' : '載入此經典路線'}
+            </button>
+          </article>
+        `;
+      });
+      grid.innerHTML = html;
+    }
+
+    function renderAttractionPicker() {
+      const container = document.getElementById('attraction-picker-list');
+      const searchInput = document.getElementById('picker-search');
+      const axisSelect = document.getElementById('picker-axis');
+      if (!container) return;
+
+      const query = searchInput ? searchInput.value.trim().toLowerCase() : '';
+      const axisFilter = axisSelect ? axisSelect.value : 'all';
+
+      let html = '';
+      let visibleCount = 0;
+
+      STATIONS.forEach(st => {
+        const matchedSpots = st.spots.filter(sp => {
+          const axisOk = axisFilter === 'all' || sp.axis === axisFilter;
+          const textOk = !query ||
+            sp.name.toLowerCase().includes(query) ||
+            sp.exp.toLowerCase().includes(query) ||
+            st.name.toLowerCase().includes(query) ||
+            st.highlight.toLowerCase().includes(query);
+          return axisOk && textOk;
+        });
+
+        if (matchedSpots.length === 0) return;
+        visibleCount += matchedSpots.length;
+
+        html += `<div class="picker-group-head">${st.name}站（${st.lineLabel}）</div>`;
+        matchedSpots.forEach(sp => {
+          const checked = appState.selectedSpotIds.includes(sp.id);
+          html += `
+            <label class="check-item${checked ? ' is-checked' : ''}">
+              <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleSpot('${sp.id}')">
+              <span>
+                <span class="check-title">${sp.name}</span>
+                <span class="check-sub">${sp.transit}・約 ${sp.durationHours}h</span>
+              </span>
+            </label>
+          `;
+        });
+      });
+
+      if (visibleCount === 0) {
+        html = `<div style="padding:16px;text-align:center;color:var(--on-surface-variant);">找不到符合「${query}」的景點，請試著清除搜尋條件或切換軸線。</div>`;
+      }
+      container.innerHTML = html;
+    }
+
+    function renderItineraryOutput() {
+      const panel = document.getElementById('itinerary-output');
+      const kpiCount = document.getElementById('kpi-trip-count');
+      const kpiNote = document.getElementById('kpi-trip-note');
+      if (!panel) return;
+
+      const ordered = getOrderedSelectedSpots();
+
+      // Update Top Arch KPI
+      if (kpiCount && kpiNote) {
+        kpiCount.textContent = `${ordered.length} 景點`;
+        if (ordered.length === 0) {
+          kpiNote.textContent = `尚未勾選・點擊下方開始規劃`;
+        } else {
+          const hours = ordered.reduce((acc, s) => acc + s.durationHours, 0);
+          const stationsSet = new Set(ordered.map(s => s.stationId));
+          kpiNote.textContent = `橫跨 ${stationsSet.size} 站・建議 ${recommendTripDuration(hours, stationsSet.size)}`;
+        }
+      }
+
+      if (ordered.length === 0) {
+        panel.innerHTML = `
+          <div class="empty-state">
+            <h3>尚未加入任何苗栗鐵道景點</h3>
+            <p>請從左側自由勾選想去的車站與景點，或點擊上方任一張經典路線卡片，系統將為您自動排序並生成鐵道與轉乘接駁建議。</p>
+            <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;">
+              <button type="button" class="btn-primary" onclick="applyPreset('preset-coast-wood')">試試：海線木造車站半日遊</button>
+              <button type="button" class="btn-secondary" onclick="applyPreset('preset-old-mountain')">試試：舊山線鐵道自行車一日遊</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const totalHours = ordered.reduce((acc, s) => acc + s.durationHours, 0);
+      const uniqueStations = [];
+      ordered.forEach(s => {
+        if (!uniqueStations.includes(s.stationName)) uniqueStations.push(s.stationName);
+      });
+      const recDuration = recommendTripDuration(totalHours, uniqueStations.length);
+
+      // Group into Days (approx 6.5 hours per day, respecting preset/duration)
+      const days = [];
+      let currentDay = [];
+      let dayHours = 0;
+      const maxHoursPerDay = appState.durationFilter === '3day' ? 5.5 : 6.8;
+
+      ordered.forEach((sp, idx) => {
+        if (currentDay.length > 0 && (dayHours + sp.durationHours > maxHoursPerDay)) {
+          days.push(currentDay);
+          currentDay = [];
+          dayHours = 0;
+        }
+        currentDay.push(sp);
+        dayHours += sp.durationHours;
+      });
+      if (currentDay.length > 0) days.push(currentDay);
+
+      let html = `
+        <div class="itinerary-summary">
+          <div>
+            <div class="summary-stat-label">建議旅遊天數</div>
+            <div class="summary-stat-val">${recDuration}（共 ${days.length} 天）</div>
+          </div>
+          <div>
+            <div class="summary-stat-label">串聯車站數量</div>
+            <div class="summary-stat-val">${uniqueStations.length} 站・${ordered.length} 景點</div>
+          </div>
+          <div>
+            <div class="summary-stat-label">預估總遊覽時間</div>
+            <div class="summary-stat-val">約 ${totalHours.toFixed(1)} 小時（含移動另計）</div>
+          </div>
+        </div>
+
+        <div class="itinerary-actions">
+          <button type="button" class="btn-primary" onclick="focusMapWithItinerary()">於上方地圖檢視路線</button>
+          <button type="button" class="btn-secondary" onclick="exportItineraryTxt()">匯出純文字行程表 (.txt)</button>
+          <button type="button" class="btn-secondary" id="btn-clear-trip" onclick="clearItinerary(this)">清空行程</button>
+        </div>
+      `;
+
+      let globalStep = 1;
+      days.forEach((daySpots, dIdx) => {
+        html += `<div class="day-block">`;
+        html += `<div class="day-heading">Day ${dIdx + 1}・預計遊覽 ${daySpots.reduce((a, s) => a + s.durationHours, 0).toFixed(1)} 小時</div>`;
+
+        daySpots.forEach((sp, sIdx) => {
+          const nextSpot = (sIdx < daySpots.length - 1) ? daySpots[sIdx + 1] : (dIdx < days.length - 1 ? days[dIdx + 1][0] : null);
+          const transferAdvice = nextSpot ? computeTransferAdvice(sp, nextSpot) : '';
+          const isDayEnd = (sIdx === daySpots.length - 1) && (dIdx < days.length - 1);
+
+          html += `
+            <div class="timeline-step">
+              <div class="timeline-dot">${globalStep}</div>
+              <div class="timeline-card">
+                <div class="timeline-card-head">
+                  <span class="timeline-spot-title">${sp.name}</span>
+                  <button type="button" class="station-chip" style="min-height:28px;padding:2px 8px;" onclick="jumpToStationFromPlanner('${sp.stationId}')">
+                    <span class="dot-line ${getDotClass(sp.stationLine)}"></span>
+                    <span>${sp.stationName}站</span>
+                  </button>
+                </div>
+                <div style="font-size:var(--label-size);color:var(--tertiary);font-weight:600;margin-bottom:4px;">
+                  出站接駁：${sp.transit}・建議停留 ${sp.durationHours} 小時
+                </div>
+                <div style="font-size:var(--label-size);color:var(--on-surface-variant);line-height:1.5;">
+                  ${sp.exp}
+                </div>
+                ${transferAdvice ? `
+                  <div class="timeline-transfer">
+                    <strong style="white-space:nowrap;color:var(--secondary);">${isDayEnd ? '隔日接續：' : '前往下一站：'}</strong>
+                    <span>${transferAdvice}</span>
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+          `;
+          globalStep++;
+        });
+
+        html += `</div>`;
+      });
+
+      panel.innerHTML = html;
+    }
+
+    function renderAll() {
+      renderStationStrip();
+      renderMapStations();
+      renderInspector();
+      renderPresets();
+      renderAttractionPicker();
+      renderItineraryOutput();
+    }
+
+    // =========================================================================
+    // 5. INTERACTIVE HANDLERS (Hoisted function declarations)
+    // =========================================================================
+    function selectStationById(id) {
+      appState.selectedStationId = id;
+      renderStationStrip();
+      renderMapStations();
+      renderInspector();
+      persistAppState();
+    }
+
+    function handleStationKeydown(event, id) {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        selectStationById(id);
+      }
+    }
+
+    function setLineFilter(filter) {
+      appState.lineFilter = filter;
+      const btns = document.querySelectorAll('[data-line-filter]');
+      btns.forEach(b => {
+        b.classList.toggle('is-active', b.getAttribute('data-line-filter') === filter);
+      });
+      renderStationStrip();
+      renderMapStations();
+      persistAppState();
+    }
+
+    function setDurationFilter(dur) {
+      appState.durationFilter = dur;
+      const btns = document.querySelectorAll('[data-dur-filter]');
+      btns.forEach(b => {
+        b.classList.toggle('is-active-emerald', b.getAttribute('data-dur-filter') === dur);
+      });
+      renderPresets();
+      renderItineraryOutput();
+      persistAppState();
+    }
+
+    function toggleSpot(spotId) {
+      const idx = appState.selectedSpotIds.indexOf(spotId);
+      if (idx === -1) {
+        appState.selectedSpotIds.push(spotId);
+      } else {
+        appState.selectedSpotIds.splice(idx, 1);
+      }
+      // Manual edit detaches exact preset lock if list differs
+      if (appState.activePresetId) {
+        const preset = PRESETS.find(p => p.id === appState.activePresetId);
+        if (!preset || preset.spotIds.length !== appState.selectedSpotIds.length ||
+            !preset.spotIds.every(id => appState.selectedSpotIds.includes(id))) {
+          appState.activePresetId = null;
+        }
+      }
+      renderMapStations();
+      renderInspector();
+      renderPresets();
+      renderAttractionPicker();
+      renderItineraryOutput();
+      persistAppState();
+    }
+
+    function applyPreset(presetId) {
+      const preset = PRESETS.find(p => p.id === presetId);
+      if (!preset) return;
+      appState.activePresetId = preset.id;
+      appState.selectedSpotIds = preset.spotIds.slice();
+      const firstSpot = ALL_SPOTS.find(s => s.id === preset.spotIds[0]);
+      if (firstSpot) {
+        appState.selectedStationId = firstSpot.stationId;
+      }
+      renderAll();
+      persistAppState();
+      showToast(`已載入「${preset.title}」，並同步於互動地圖標示車站順序。`);
+    }
+
+    function clearItinerary(btn) {
+      if (btn && btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = '再點一次確認清空';
+        setTimeout(() => {
+          if (btn && btn.dataset.armed === 'true') {
+            btn.dataset.armed = 'false';
+            btn.textContent = '清空行程';
+          }
+        }, 3500);
+        return;
+      }
+      appState.selectedSpotIds = [];
+      appState.activePresetId = null;
+      renderAll();
+      persistAppState();
+    }
+
+    function clearMapRoutePreview() {
+      appState.lineFilter = 'all';
+      const btns = document.querySelectorAll('[data-line-filter]');
+      btns.forEach(b => {
+        b.classList.toggle('is-active', b.getAttribute('data-line-filter') === 'all');
+      });
+      renderStationStrip();
+      renderMapStations();
+    }
+
+    function focusMapWithItinerary() {
+      const mapEl = document.getElementById('map-svg-wrap');
+      if (mapEl) {
+        mapEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    function jumpToStationFromPlanner(stationId) {
+      selectStationById(stationId);
+      const mapEl = document.getElementById('station-inspector');
+      if (mapEl) {
+        mapEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('itinerary-toast');
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.add('is-visible');
+      setTimeout(() => {
+        if (toast) toast.classList.remove('is-visible');
+      }, 3600);
+    }
+
+    function exportItineraryTxt() {
+      const ordered = getOrderedSelectedSpots();
+      if (ordered.length === 0) return;
+
+      const lines = [
+        `苗栗鐵道山海旅行圖鑑｜自訂鐵道行程表`,
+        `==================================================`,
+        `總計景點：${ordered.length} 個｜預估純遊覽時間：${ordered.reduce((a, s) => a + s.durationHours, 0).toFixed(1)} 小時`,
+        ``
+      ];
+
+      ordered.forEach((sp, idx) => {
+        lines.push(`${idx + 1}. 【${sp.stationName}站】${sp.name}（建議停留 ${sp.durationHours} 小時）`);
+        lines.push(`   出站接駁：${sp.transit}`);
+        lines.push(`   體驗亮點：${sp.exp}`);
+        if (idx < ordered.length - 1) {
+          lines.push(`   ➜ 轉乘建議：${computeTransferAdvice(sp, ordered[idx + 1])}`);
+        }
+        lines.push(``);
+      });
+
+      const content = lines.join('\n');
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content: content,
+          contentType: 'text/plain',
+          encoding: 'UTF-8',
+          filename: 'miaoli-railway-itinerary.txt'
+        });
+        showToast(`已開始下載「miaoli-railway-itinerary.txt」行程檔案。`);
+      } else {
+        showToast(`行程已整理完成（共 ${ordered.length} 站）；請於支援下載之環境匯出檔案。`);
+      }
+    }
+
+    // =========================================================================
+    // 6. STATE PERSISTENCE (Gemini Notebook Shim API)
+    // =========================================================================
+    async function persistAppState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+        try {
+          await window.notebookAppApi.setAppState({
+            selectedStationId: appState.selectedStationId,
+            lineFilter: appState.lineFilter,
+            durationFilter: appState.durationFilter,
+            selectedSpotIds: appState.selectedSpotIds,
+            activePresetId: appState.activePresetId
+          });
+        } catch (err) {
+          // Graceful fallback if host denies transient save
+        }
+      }
+    }
+
+    async function initApp() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === 'object') {
+            if (saved.selectedStationId && STATIONS.some(s => s.id === saved.selectedStationId)) {
+              appState.selectedStationId = saved.selectedStationId;
+            }
+            if (saved.lineFilter) appState.lineFilter = saved.lineFilter;
+            if (saved.durationFilter) appState.durationFilter = saved.durationFilter;
+            if (Array.isArray(saved.selectedSpotIds)) {
+              appState.selectedSpotIds = saved.selectedSpotIds.filter(id => ALL_SPOTS.some(s => s.id === id));
+            }
+            if (saved.activePresetId) appState.activePresetId = saved.activePresetId;
+          }
+        } catch (err) {
+          // Proceed with default state
+        }
+      }
+
+      // Sync filter buttons with restored state
+      document.querySelectorAll('[data-line-filter]').forEach(b => {
+        b.classList.toggle('is-active', b.getAttribute('data-line-filter') === appState.lineFilter);
+      });
+      document.querySelectorAll('[data-dur-filter]').forEach(b => {
+        b.classList.toggle('is-active-emerald', b.getAttribute('data-dur-filter') === appState.durationFilter);
+      });
+
+      renderAll();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
